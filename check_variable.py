@@ -15,10 +15,7 @@ WEIGHTS = (400, 500, 550, 600, 700)
 
 def samples(script):
     for text in verify.SAMPLES.get(script, ()):
-        languages = (
-            ("ja", "zh-cn", "zh-hk", "zh-tw", "ko") if "骨" in text else ("und",)
-        )
-        for lang in languages:
+        for lang in verify.sample_languages(script, text):
             for weight in WEIGHTS:
                 yield text, lang, weight, ()
     if script == "CJKjp":

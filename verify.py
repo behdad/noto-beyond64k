@@ -72,15 +72,24 @@ def shape(path, text, lang, *options):
     return json.loads(result)
 
 
+def sample_languages(script, text):
+    if "骨" in text:
+        return ("ja", "zh-cn", "zh-hk", "zh-tw", "ko")
+    # Explicit language records from secondary inputs used to hide the
+    # primary font's default joining and mark lookups, notably for ar.
+    if script in ("Arabic", "NotoNaskhArabic"):
+        return ("und", "ar", "fa", "ur")
+    if script == "Syriac":
+        return ("und", "syr-Syrj", "syr-Syrn")
+    if script == "Thai":
+        return ("und", "th", "ms", "sa")
+    return ("und",)
+
+
 def compare_shapes(source, merged, script, start):
     tested = 0
     for text in SAMPLES.get(script, ()):
-        languages = ["und"]
-        if "骨" in text:
-            languages = ["ja", "zh-cn", "zh-hk", "zh-tw", "ko"]
-        elif script == "NotoNaskhArabic":
-            languages = ["ar", "fa", "ur"]
-        for lang in languages:
+        for lang in sample_languages(script, text):
             expected = shape(source, text, lang)
             actual = shape(merged, text, lang)
             if not expected or any(not item["g"] for item in expected):

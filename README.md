@@ -51,7 +51,7 @@ preferences and requests extension lookups to reduce packing retries.
 The build and checks run offline once the sources are present. See
 [sources.txt](sources.txt) for the revisions and [verified.json](verified.json)
 for sizes, SHA-256 digests and verification counts. Each .lst records the
-ordered paths used by that font. The three source repositories are sparse
+ordered paths used by that font. The two source repositories are sparse
 checkouts, so their other blobs may require a network connection.
 
 ## Release files
@@ -78,16 +78,16 @@ The exact historical command line was not recorded with the font.
   supplied all 226 unhinted `*-Regular.ttf` files in upstream/fonts. Each build
   uses the matching NotoSans or NotoSerif prefix in filename order, excluding
   the two Test fixtures. This keeps Duployan, SignWriting, Math glyphs, UI
-  fonts and other style variants. Other Noto families and the two 2D
-  [emoji fonts](https://github.com/googlefonts/noto-emoji) are available
-  separately. Serif has no Arabic companion under that prefix.
+  fonts and other style variants. Serif has no
+  Arabic companion under that prefix. [Noto Emoji](https://github.com/googlefonts/noto-emoji)
+  is a separate font family. The build and release do not use it.
 * The [CJK](https://github.com/notofonts/noto-cjk) Regular OTFs are 1,000 UPEM
   and use CFF. The build instances the full language-specific Japanese
   TrueType VFs at wght=400 using hb-subset. These preserve all 65,535 glyphs
   per family, with Japanese defaults and language-specific forms through
   locl. The static OTFs provide the Regular names and a coverage cross-check.
   Only Serif Todhri needed scale_upem, from 1,024 to 1,000. Derived inputs
-  live under regular/ and all three source checkouts remain unchanged.
+  live under regular/ and both source checkouts remain unchanged.
 * FontTools Merger preserves every input glyph. The first mapping wins for
   shared characters. The base fonts handle Latin, Greek and Cyrillic.
   Secondary designs do not get automatic locl substitutions that replace

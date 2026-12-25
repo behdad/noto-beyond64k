@@ -23,5 +23,3 @@ fetch_fonts upstream notofonts/notofonts.github.io \
 fetch_fonts cjk notofonts/noto-cjk \
     '/*/Variable/TTF/Noto*CJKjp-VF.ttf' '/*/OTF/Japanese/Noto*CJKjp-Regular.otf' \
     '/*/LICENSE' '/*/README*' '/README.md'
-fetch_fonts emoji googlefonts/noto-emoji \
-    '/2D/fonts/NotoColorEmoji.ttf' '/2D/fonts/Noto-COLRv1.ttf' '/2D/fonts/LICENSE' '/LICENSE'

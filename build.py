@@ -120,7 +120,7 @@ def prepare():
         Path(stem(target) + ".lst").write_text("".join(f"{p}\n" for p in inputs))
     print(f"Found {len(files)} upstream Regular TTFs", flush=True)
     with open("sources.txt", "w") as out:
-        for repo in ("upstream", "cjk", "emoji"):
+        for repo in ("upstream", "cjk"):
             print(
                 git(repo, "remote", "get-url", "origin"),
                 git(repo, "rev-parse", "HEAD"),

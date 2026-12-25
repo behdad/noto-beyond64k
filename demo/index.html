@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noto Beyond64K · Type specimen</title>
+  <link rel="stylesheet" href="specimen.css">
+  <script defer src="fonts.js"></script>
+  <script defer src="specimen.js"></script>
+</head>
+<body>
+  <header>
+    <span>Type specimen &nbsp; / &nbsp; 24-bit glyph IDs</span>
+    <nav>
+      <a id="release" href="https://github.com/behdad/noto-beyond64k/releases">Releases</a>
+      <a href="https://github.com/behdad/noto-beyond64k">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Noto Beyond64K</h1>
+    <div class="controls">
+      <label>Font
+        <select id="font"></select>
+      </label>
+      <label>Size <output id="pixels" for="size"></output>
+        <input id="size" type="range" min="28" max="108" value="64">
+      </label>
+      <label>Weight <code>wght</code> <output id="value" for="weight"></output>
+        <input id="weight" type="range" min="400" max="700" value="400">
+      </label>
+      <button id="play" type="button" disabled>Play weight</button>
+    </div>
+    <div class="info">
+      <span id="status" role="status">Loading specimen…</span>
+      <a id="download" download></a>
+    </div>
+    <noscript>Enable JavaScript to select a font and try its weight axis.</noscript>
+    <div id="proof" hidden>
+      <section id="samples" aria-label="Script samples"></section>
+      <section class="editor">
+        <div class="tools">
+          <label for="custom">Try your own text</label>
+          <label>Language
+            <select id="language">
+              <option value="und">Default</option>
+              <option value="ar">Arabic</option>
+              <option value="fa">Persian</option>
+              <option value="ur">Urdu</option>
+              <option value="zh-HK">Chinese (Hong Kong)</option>
+              <option value="zh-Hans">Chinese (Simplified)</option>
+              <option value="zh-Hant">Chinese (Traditional)</option>
+              <option value="ja">Japanese</option>
+              <option value="ko">Korean</option>
+              <option value="hi">Hindi</option>
+              <option value="ta">Tamil</option>
+              <option value="th">Thai</option>
+            </select>
+          </label>
+        </div>
+        <div id="custom" class="type" role="textbox" aria-label="Try your own text"
+             contenteditable="plaintext-only" dir="auto" lang="ar" spellcheck="false">السَّلَامُ</div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <span>Requires a browser that supports 24-bit glyph IDs.</span>
+    <a href="OFL.txt">SIL Open Font License</a>
+  </footer>
+</body>
+</html>

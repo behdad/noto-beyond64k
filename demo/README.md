@@ -1,0 +1,28 @@
+# Browser specimen
+
+From the repository root, use Python 3.11 or later to stage the page. The
+only inputs are the TTFs, `verified.json` and `OFL.txt` from a single build.
+
+```sh
+# After running ./verify.py --all
+python3 demo/build.py
+
+# Or use the files staged by ./package.sh
+python3 demo/build.py dist
+```
+
+Open `_site/index.html` directly or serve `_site/` as a static directory.
+For release assets, pass `--tag TAG` to link to that release. Use
+`--output DIR` to choose a different output directory. The builder checks
+the SHA-256 hashes before copying the fonts. The browser only requests the
+selected font, starting with variable Sans without CJK when available.
+
+Use a browser that supports Beyond64K and avar2. Drag **Weight** or choose
+**Play weight** to vary the visible `wght` axis from 400 to 700. Green samples
+exercise glyph IDs above 65,535. In Serif, the adjacent IDs 65,535 and 65,536
+come from different pairs in the two builds. Regular uses 璛璜 with `zh-HK`
+and variable uses 甙甚 with `ja`. Recheck those pairs if glyph order changes.
+
+The editable line starts with السَّلَامُ. Switch between Arabic and Default
+to check joining and mark positioning. Text outside the selected font’s
+coverage can use browser fallback.

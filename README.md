@@ -18,9 +18,9 @@ See the [Sans proof](proofs/Sans.png) and
 
 ## Try it
 
-After building the fonts, try these examples with a Beyond64K-capable
-HarfBuzz build. The samples passed with HarfBuzz 15.2.0. In testing,
-`hb-shape` 11.5.1 returned uniform 500-unit advances and missed substitutions.
+[HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
+enabled Beyond64K by default. Use `hb-shape` with its default OpenType
+font functions and `hb-view --draw` to render outlines through HarfBuzz.
 
 ```sh
 export PATH="${HB_BIN:-$HOME/harfbuzz/build/util}:$PATH"
@@ -28,6 +28,20 @@ hb-shape NotoSansBeyond64K-Regular.ttf 'தமிழ்' --no-glyph-names
 hb-shape NotoSerifBeyond64K-Regular.ttf '漢字骨' --language=zh-cn
 hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 ```
+
+To test the 16-bit boundary, shape U+749B and U+749C in Serif with
+Hong Kong Chinese localization. With the inputs in [sources.txt](sources.txt),
+the two glyph IDs are 65,535 and 65,536.
+
+```sh
+hb-shape NotoSerifBeyond64K-Regular.ttf -u 749B,749C --language=zh-hk --no-glyph-names
+# [65535=0+1000|65536=1+1000]
+```
+
+Other parts of the font stack also need to support 24-bit glyph IDs.
+In testing, OTS 9.3.0 rejected all three fonts because it expected
+lowercase `maxp`, and `hb-shape --font-funcs=ft` with FreeType 2.13.3
+returned missing glyphs for the Tamil sample.
 
 ## Rebuild
 
@@ -110,6 +124,9 @@ The exact historical command line was not recorded with the font.
   Some secondary glyphs are only accessible by ID.
 
 ## Verification
+
+HarfBuzz 15.0.0 with its default settings and 15.2.0 produced identical
+verification reports and PNG proofs for the builds in [verified.json](verified.json).
 
 verify.py checks checksums, table versions, glyph counts and locations,
 all horizontal metrics, every nominal mapping and every variation sequence

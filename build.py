@@ -3,6 +3,7 @@
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+from copy import deepcopy
 import logging
 import os
 from pathlib import Path
@@ -47,7 +48,7 @@ def stem(target):
     return family_name(target).replace(" ", "") + "-Regular"
 
 
-def subset_cjk(vf, dest, weight, *options):
+def subset_variations(vf, dest, location, *options):
     # Use all glyphs, including the non-default regional variants.
     subprocess.run(
         [
@@ -57,7 +58,7 @@ def subset_cjk(vf, dest, weight, *options):
             "--unicodes=*",
             "--layout-features=*",
             "--name-IDs=*",
-            f"--variations=wght={weight}",
+            f"--variations={location}",
             "--no-hinting",
             *options,
             "-o",
@@ -73,7 +74,7 @@ def cjk_regular(family):
     vf = root / "Variable/TTF" / (name + "-VF.ttf")
     otf = root / "OTF/Japanese" / (name + "-Regular.otf")
     dest = Path("regular") / (name + "-Regular.ttf")
-    subset_cjk(vf, dest, "400")
+    subset_variations(vf, dest, "wght=400")
     with TTFont(dest) as static, TTFont(otf) as reference, TTFont(vf) as source:
         if not (
             static["maxp"].numGlyphs == source["maxp"].numGlyphs
@@ -173,6 +174,15 @@ class NotoMerger(Merger):
                         if r.ScriptTag not in {"latn", "grek", "cyrl"}
                     ]
                     scripts.ScriptCount = len(scripts.ScriptRecord)
+        if family == "NotoSerifHentaigana":
+            # Hentaigana's kana compositions live in DFLT. Once CJK supplies
+            # an explicit kana script, shaping no longer falls back to DFLT.
+            scripts = font["GSUB"].table.ScriptList
+            if [r.ScriptTag for r in scripts.ScriptRecord] == ["DFLT"]:
+                kana = deepcopy(scripts.ScriptRecord[0])
+                kana.ScriptTag = "kana"
+                scripts.ScriptRecord.append(kana)
+                scripts.ScriptCount += 1
         # Do not synthesize locl for copies of primary designs. Siyaq Numbers
         # shares Arabic alef and digits, but must not replace them in Arabic.
         if (

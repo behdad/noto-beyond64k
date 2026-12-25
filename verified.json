@@ -6,10 +6,10 @@
     "codepoints": 70920,
     "mapped_above_65535": 50209,
     "variation_sequences": 14838,
-    "shaping_comparisons": 57,
+    "shaping_comparisons": 81,
     "shared_defaults_checked_without_locl": 8,
-    "bytes": 40732440,
-    "sha256": "d1fd917cee2beb8aef4568586151c6b71b57198fe1717a52b7efa80513ac16e1"
+    "bytes": 40732252,
+    "sha256": "92c0781e3d09f2ed4a105f921f07f9a3fee165f4b4fc7814189a5276d4857a79"
   },
   {
     "file": "NotoSerifBeyond64K-Regular.ttf",
@@ -18,10 +18,10 @@
     "codepoints": 59688,
     "mapped_above_65535": 26753,
     "variation_sequences": 14787,
-    "shaping_comparisons": 69,
+    "shaping_comparisons": 86,
     "shared_defaults_checked_without_locl": 9,
-    "bytes": 43525696,
-    "sha256": "32767f6dab1e96f2cb9181e37954537e10a177d2c957df47ae23d4da1f203244"
+    "bytes": 43526700,
+    "sha256": "608a2a204f045ca399ce4c224e0ccc595745a30d2f86fb0be947360d6e769b2f"
   },
   {
     "file": "NotoSansBeyond64KNoCJK-Regular.ttf",
@@ -30,10 +30,10 @@
     "codepoints": 27446,
     "mapped_above_65535": 6735,
     "variation_sequences": 51,
-    "shaping_comparisons": 43,
+    "shaping_comparisons": 67,
     "shared_defaults_checked_without_locl": 0,
-    "bytes": 19261624,
-    "sha256": "d194d07415b242bbe91ec464146214baeb2acd89cb9e017bad6ad038c63d535a"
+    "bytes": 19261436,
+    "sha256": "5ba0452865f8c91f875de91fe404eb51207dae61feef7d2bddab75de179f5be6"
   },
   {
     "file": "NotoSansBeyond64KVariableCJK.ttf",
@@ -43,9 +43,21 @@
     "codepoints": 70920,
     "mapped_above_65535": 50205,
     "variation_sequences": 14838,
-    "shaping_comparisons": 289,
-    "bytes": 58347660,
-    "sha256": "fa4b8baba74806acea47aa0521d4d12451179aed0193c54ce5fae727fc3a8caa"
+    "shaping_comparisons": 409,
+    "bytes": 58347572,
+    "sha256": "aa9385942a9cc5e6751898cba2aa288a85409f4d714c4121af0b74a75d79ee10"
+  },
+  {
+    "file": "NotoSerifBeyond64KVariable.ttf",
+    "inputs": 40,
+    "variable_inputs": 29,
+    "glyphs": 105557,
+    "codepoints": 59688,
+    "mapped_above_65535": 26624,
+    "variation_sequences": 14787,
+    "shaping_comparisons": 434,
+    "bytes": 71657168,
+    "sha256": "f03f34944555cf93b83253325e05aa02d0abc0b77a571366ad19b6a5ec45372c"
   },
   {
     "file": "NotoSansBeyond64KVariable.ttf",
@@ -55,8 +67,8 @@
     "codepoints": 27446,
     "mapped_above_65535": 6731,
     "variation_sequences": 51,
-    "shaping_comparisons": 215,
-    "bytes": 22108140,
-    "sha256": "4e72f6e454d5d57919e7accfbe8e2b77407eae25dcf20c68557beb4c69649ff8"
+    "shaping_comparisons": 335,
+    "bytes": 22108000,
+    "sha256": "3bf9d0844f5b848ff2bd2aa3d1037c9d792a6e4cb256c477b272327dca24348f"
   }
 ]

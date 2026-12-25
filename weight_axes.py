@@ -1,78 +1,86 @@
-"""Drive Noto Sans and rebased CJK from the same user-facing weight axis."""
+"""Drive several weight curves from a single visible axis."""
 
 from copy import copy
-from pathlib import Path
 
-import build
-from fontTools.ttLib import TTFont
+from fontTools.misc.fixedTools import floatToFixedToFloat
 from fontTools.varLib import builder, featureVars
+from fontTools.varLib.models import normalizeValue, piecewiseLinearMap
 
 CJK_AXIS = "CJKW"
-CJK_SOURCE = Path("cjk/Sans/Variable/TTF/NotoSansCJKjp-VF.ttf")
-CJK_INPUT = Path("regular/NotoSansCJKjp-Variable.ttf")
 
 
-def rebase():
-    CJK_INPUT.parent.mkdir(exist_ok=True)
-    build.subset_cjk(CJK_SOURCE, CJK_INPUT, "400:400:700", "--notdef-outline")
-    with TTFont(CJK_INPUT) as f, TTFont(CJK_SOURCE) as src:
-        if (
-            f["fvar"].getAxes() != {"wght": (400, 400, 700)}
-            or f["avar"].majorVersion != 1
-        ):
-            raise ValueError("hb-subset did not rebase CJK to the requested range")
-        if (
-            f["maxp"].numGlyphs != src["maxp"].numGlyphs
-            or f.getBestCmap().keys() != src.getBestCmap().keys()
-        ):
-            raise ValueError("CJK coverage changed during rebasing")
-    return str(CJK_INPUT)
-
-
-def project(f, is_cjk):
-    """Assign the source's deltas to one of the two output coordinates."""
+def project(f, tag, axes):
+    """Assign all of this input's variation data to its weight coordinate."""
     # Decode tuples with the original one-axis fvar before replacing it.
     gvar = f["GVAR"]
-    if is_cjk:
+    if tag != "wght":
         for variations in gvar.variations.values():
             for v in variations:
-                v.axes = {CJK_AXIS: v.axes["wght"]}
-    for tag in ("GDEF", "HVAR"):
-        if tag not in f or getattr(f[tag].table, "VarStore", None) is None:
+                v.axes = {tag: v.axes["wght"]}
+    for table in ("GDEF", "HVAR"):
+        if table not in f or getattr(f[table].table, "VarStore", None) is None:
             continue
-        regions = f[tag].table.VarStore.VarRegionList
-        regions.RegionAxisCount = 2
+        regions = f[table].table.VarStore.VarRegionList
+        regions.RegionAxisCount = len(axes)
         for region in regions.Region:
-            region.VarRegionAxis.insert(
-                0 if is_cjk else 1, builder.buildVarRegionAxis((0, 0, 0))
-            )
+            (weight,) = region.VarRegionAxis
+            region.VarRegionAxis = [
+                weight if axis == tag else builder.buildVarRegionAxis((0, 0, 0))
+                for axis in axes
+            ]
 
 
-def share_weight(f, cjk_map):
-    # The visible axis and a hidden coordinate each get a curve driven by
-    # the original, linear weight. avar 2 applies both sets of deltas at once.
-    axis = copy(f["fvar"].axes[0])
-    axis.axisTag = CJK_AXIS
-    axis.axisNameID = f["name"].addName("CJK Weight")
-    axis.minValue = axis.defaultValue = 0
-    axis.maxValue = 1
-    axis.flags = 1
-    f["fvar"].axes.append(axis)
+def instance_knots(f, curve):
+    # The variation store evaluates at F2DOT14 coordinates. Pin named
+    # instances to the source's mapped value before rounding the input.
+    # Otherwise a knot close to 1/3 or 2/3 can shift a weight by one unit.
+    limits = f["fvar"].getAxes()["wght"]
+    result = curve.copy()
     for instance in f["fvar"].instances:
-        instance.coordinates[CJK_AXIS] = 0
+        x = normalizeValue(instance.coordinates["wght"], limits)
+        peak = floatToFixedToFloat(x, 14)
+        if peak in curve:
+            continue
+        result[peak] = floatToFixedToFloat(piecewiseLinearMap(x, curve), 14)
+        # Confine the adjustment to the two adjacent grid intervals.
+        for neighbor in (peak - 1 / 16384, peak + 1 / 16384):
+            result[neighbor] = floatToFixedToFloat(
+                piecewiseLinearMap(neighbor, curve), 14
+            )
+    return result
 
+
+def share_weight(f, curves):
+    """Add a hidden coordinate for each additional weight curve."""
+    axes = list(curves)
     stat = f["STAT"].table
-    record = copy(stat.DesignAxisRecord.Axis[0])
-    record.AxisTag = CJK_AXIS
-    record.AxisNameID = axis.axisNameID
-    record.AxisOrdering = 1
-    stat.DesignAxisRecord.Axis.append(record)
-    stat.DesignAxisCount = 2
+    for i, tag in enumerate(axes[1:], 1):
+        axis = copy(f["fvar"].axes[0])
+        axis.axisTag = tag
+        label = "CJK Weight" if tag == CJK_AXIS else f"Weight Curve {i}"
+        axis.axisNameID = f["name"].addName(label)
+        axis.minValue = axis.defaultValue = 0
+        axis.maxValue = 1
+        axis.flags = 1
+        f["fvar"].axes.append(axis)
+        for instance in f["fvar"].instances:
+            instance.coordinates[tag] = 0
 
+        record = copy(stat.DesignAxisRecord.Axis[0])
+        record.AxisTag = tag
+        record.AxisNameID = axis.axisNameID
+        record.AxisOrdering = i
+        stat.DesignAxisRecord.Axis.append(record)
+    stat.DesignAxisCount = len(axes)
+
+    # avar 2 applies all deltas simultaneously. The visible axis starts at the
+    # linear weight, and each hidden axis starts at zero.
     avar = f["avar"]
     regions = []
-    rows = [[], []]
-    for i, curve in enumerate([avar.segments["wght"], cjk_map]):
+    rows = [[] for _ in axes]
+    for i, curve in enumerate(curves.values()):
+        if i:
+            curve = instance_knots(f, curve)
         keys = sorted(k for k in curve if k >= 0)
         for n, peak in enumerate(keys[1:], 1):
             delta = curve[peak] - (0 if i else peak)
@@ -80,9 +88,8 @@ def share_weight(f, cjk_map):
                 continue
             end = keys[n + 1] if n + 1 < len(keys) else peak
             regions.append({"wght": (keys[n - 1], peak, end)})
-            rows[i].append(round(16384 * delta))
-            rows[1 - i].append(0)
-    axes = ["wght", CJK_AXIS]
+            for j, row in enumerate(rows):
+                row.append(round(16384 * delta) if i == j else 0)
     avar.segments = {tag: {-1: -1, 0: 0, 1: 1} for tag in axes}
     avar.majorVersion = 2
     avar.table.VarIdxMap = None
@@ -95,7 +102,7 @@ def share_weight(f, cjk_map):
 class ConditionalSpacing:
     """Preserve the extra palt/vpal lookups that activate near Bold."""
 
-    def __init__(self, gpos):
+    def __init__(self, gpos, axis_index):
         self.features = {}
         self.condition = None
         fv = getattr(gpos, "FeatureVariations", None)
@@ -105,7 +112,7 @@ class ConditionalSpacing:
         (self.condition,) = rec.ConditionSet.ConditionTable
         if self.condition.Format != 1 or self.condition.AxisIndex != 0:
             raise ValueError("Unexpected CJK variation condition")
-        self.condition.AxisIndex = 1
+        self.condition.AxisIndex = axis_index
         lookups = gpos.LookupList.Lookup
         for subst in rec.FeatureTableSubstitution.SubstitutionRecord:
             feature = gpos.FeatureList.FeatureRecord[subst.FeatureIndex]

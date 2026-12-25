@@ -15,6 +15,9 @@ from fontTools.ttLib import TTFont
 SAMPLES = {
     "": ["office AV HÉllo", "Αθήνα", "Кириллица", "fífi", "12345 AÉΩ"],
     "Arabic": ["سلام", "السَّلَامُ", "فارسی", "۱۲۳", "عربي، تجريبي"],
+    "Hentaigana": ["𛀂𛀃𛀄", "𛁲゙𛂠゙𛂰゚"],
+    "NPHmong": ["𞄀𞄁𞄂"],
+    "Khojki": ["𑈀𑈁𑈂"],
     "Hebrew": ["שָׁלוֹם"],
     "Devanagari": ["भारत", "क्षि", "हिन्दी", "श्री"],
     "Tamil": ["தமிழ்", "பவர்", "கொம்பு"],
@@ -72,15 +75,26 @@ def shape(path, text, lang, *options):
     return json.loads(result)
 
 
+def sample_languages(script, text):
+    if script == "Hentaigana":
+        return ("ja",)
+    if "骨" in text:
+        return ("ja", "zh-cn", "zh-hk", "zh-tw", "ko")
+    # Explicit language records from secondary inputs used to hide the
+    # primary font's default joining and mark lookups, notably for ar.
+    if script in ("Arabic", "NotoNaskhArabic"):
+        return ("und", "ar", "fa", "ur")
+    if script == "Syriac":
+        return ("und", "syr-Syrj", "syr-Syrn")
+    if script == "Thai":
+        return ("und", "th", "ms", "sa")
+    return ("und",)
+
+
 def compare_shapes(source, merged, script, start):
     tested = 0
     for text in SAMPLES.get(script, ()):
-        languages = ["und"]
-        if "骨" in text:
-            languages = ["ja", "zh-cn", "zh-hk", "zh-tw", "ko"]
-        elif script == "NotoNaskhArabic":
-            languages = ["ar", "fa", "ur"]
-        for lang in languages:
+        for lang in sample_languages(script, text):
             expected = shape(source, text, lang)
             actual = shape(merged, text, lang)
             if not expected or any(not item["g"] for item in expected):
@@ -191,7 +205,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Also check variable Sans and write verified.json",
+        help="Also check variable fonts and write verified.json",
     )
     args = parser.parse_args()
     with ProcessPoolExecutor(max_workers=len(TARGETS)) as pool:
@@ -199,7 +213,7 @@ if __name__ == "__main__":
     if args.all:
         from check_variable import check
 
-        results.extend(check(cjk) for cjk in (True, False))
+        results.extend(check(target) for target in TARGETS)
     report = json.dumps(results, indent=2)
     print(report)
     if args.all:

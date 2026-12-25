@@ -195,6 +195,10 @@ def build(target):
     inputs = Path(name + ".lst").read_text().splitlines()
     merger = NotoMerger()
     font = merger.merge(inputs)
+    return save(merger, font, name, family_name(target), len(inputs))
+
+
+def save(merger, font, name, family, input_count):
     if "MAXP" not in font or font["MAXP"].numGlyphs <= 65535:
         raise ValueError(
             "Expected Beyond64K output. Check the inputs and FontTools revision."
@@ -209,7 +213,6 @@ def build(target):
                 otTables.fixLookupOverFlows(font, record)
                 break
 
-    family = family_name(target)
     revision = git("upstream", "rev-parse", "--short", "HEAD")
     font["head"].fontRevision = 1.0
     for key, value in {
@@ -227,7 +230,7 @@ def build(target):
     temp = Path(name + ".tmp")
     font.save(temp)
     temp.replace(name + ".ttf")
-    return f"{name}.ttf  {len(inputs)} inputs  {font['MAXP'].numGlyphs:,} glyphs"
+    return f"{name}.ttf  {input_count} inputs  {font['MAXP'].numGlyphs:,} glyphs"
 
 
 if __name__ == "__main__":

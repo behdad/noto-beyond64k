@@ -17,6 +17,23 @@ in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
 high glyph IDs. CJK defaults to Japanese forms. Set the language to
 select regional variants.
 
+## Variable Sans experiment
+
+This branch adds a weight axis from 400 to 700 to Sans without CJK.
+27 of the 176 inputs vary, including Latin, Arabic and Tamil. The other
+inputs stay at Regular. The prototype covers the same 27,446 code points
+as the static font, with a different glyph order.
+
+From a clone of this repository, run
+
+```sh
+git switch experiment/wght
+./fetch.sh
+./variable.py
+./check_variable.py
+hb-shape NotoSansBeyond64KVariable.ttf 'தமிழ்' --variations=wght=550
+```
+
 ## Try it
 
 [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)

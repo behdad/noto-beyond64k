@@ -1,0 +1,38 @@
+[
+  {
+    "file": "NotoSansBeyond64K-Regular.ttf",
+    "inputs": 177,
+    "glyphs": 178783,
+    "codepoints": 70920,
+    "mapped_above_65535": 50209,
+    "variation_sequences": 14838,
+    "shaping_comparisons": 57,
+    "shared_defaults_checked_without_locl": 8,
+    "bytes": 40732440,
+    "sha256": "d1fd917cee2beb8aef4568586151c6b71b57198fe1717a52b7efa80513ac16e1"
+  },
+  {
+    "file": "NotoSerifBeyond64K-Regular.ttf",
+    "inputs": 39,
+    "glyphs": 104424,
+    "codepoints": 58477,
+    "mapped_above_65535": 25542,
+    "variation_sequences": 14787,
+    "shaping_comparisons": 48,
+    "shared_defaults_checked_without_locl": 9,
+    "bytes": 43371252,
+    "sha256": "34fc405f361ad9a8fd443296f2aa477bbfc0541d1ca239136e9dbaeaaabe991a"
+  },
+  {
+    "file": "NotoSansBeyond64KNoCJK-Regular.ttf",
+    "inputs": 176,
+    "glyphs": 113248,
+    "codepoints": 27446,
+    "mapped_above_65535": 6735,
+    "variation_sequences": 51,
+    "shaping_comparisons": 43,
+    "shared_defaults_checked_without_locl": 0,
+    "bytes": 19261624,
+    "sha256": "d194d07415b242bbe91ec464146214baeb2acd89cb9e017bad6ad038c63d535a"
+  }
+]

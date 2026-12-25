@@ -1,0 +1,7 @@
+https://github.com/notofonts/notofonts.github.io.git 1409e184a48efb0d93ce4513f9ae5b4e07716afd
+https://github.com/notofonts/noto-cjk.git f8d157532fbfaeda587e826d4cd5b21a49186f7c
+https://github.com/googlefonts/noto-emoji.git 3f09871afd5de7289104b2feb6192f5c196af32a
+FontTools 4.69.2.dev0 /home/behdad/fonttools/Lib/fontTools/__init__.py
+FontTools revision 884f17e32ba2c21f2720048b681185d55549974a (local merger changes)
+hb-subset (HarfBuzz) 15.2.0
+SOURCE_DATE_EPOCH 1798161971

@@ -1,10 +1,8 @@
 # Noto Beyond64K
 
-Three experimental Noto fonts for testing 24-bit glyph IDs in text shaping
-and rendering. All three are static Regular fonts for horizontal text.
-
-[Download the fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
-or [build them from source](#build).
+Experimental Noto fonts for testing 24-bit glyph IDs in horizontal text.
+[Download the three static Regular fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
+or build the [static fonts](#build) and [variable Sans](#variable-sans) from source.
 
 | Font | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
 | --- | ---: | ---: | ---: | ---: |
@@ -12,7 +10,7 @@ or [build them from source](#build).
 | [Serif](proofs/Serif.png) | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
 | Sans without CJK | 113,248 | 27,446 | 6,735 | [176](NotoSansBeyond64KNoCJK-Regular.lst) |
 
-Both Sans fonts use the same glyph IDs for their shared glyphs. Try Tamil
+Both static Sans fonts use the same glyph IDs for their shared glyphs. Try Tamil
 in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
 high glyph IDs. CJK defaults to Japanese forms. Set the language to
 select regional variants.
@@ -63,6 +61,35 @@ export PATH="$HB_BIN:$PATH"
 To build a single font, run `./build.py --only sans`, `--only serif` or
 `--only sans-no-cjk`. Verification requires all three fonts. The
 [verification report](verified.json) includes file sizes and SHA-256 checksums.
+
+## Variable Sans
+
+One weight slider runs from Regular (400) to Bold (700) for Latin, Arabic,
+Tamil and other scripts, including CJK in the larger build. The remaining
+149 inputs stay at Regular. Each build covers the same code points as its static
+counterpart, with different glyph IDs.
+
+| Font | Glyphs | Unicode code points | Variable inputs |
+| --- | ---: | ---: | ---: |
+| Sans with CJK | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
+| Sans without CJK | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
+
+The CJK build needs `avar` version 2 support. Leave the hidden `CJKW` axis
+at its default. The font maps `wght` to each design’s weight curve.
+
+Use [FontTools aec029434](https://github.com/fonttools/fonttools/commit/aec029434654acf5f797cc6e17c5771132294979)
+or later for the variable builds.
+Follow the [build instructions](#build) through `./fetch.sh`, then run
+
+```sh
+./variable.py --cjk
+./check_variable.py --cjk
+hb-shape NotoSansBeyond64KVariableCJK.ttf '東京漢字骨' --language=ja --variations=wght=550
+
+./variable.py
+./check_variable.py
+hb-shape NotoSansBeyond64KVariable.ttf 'தமிழ்' --variations=wght=550
+```
 
 ## Licenses
 

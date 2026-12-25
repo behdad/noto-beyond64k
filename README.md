@@ -1,8 +1,10 @@
 # Noto Beyond64K
 
 Experimental Noto fonts for testing 24-bit glyph IDs in horizontal text.
-[Download the three static Regular fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
+[Download the three Regular fonts and two variable Sans fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
 or build the [static fonts](#build) and [variable Sans](#variable-sans) from source.
+
+## Static Regular
 
 | Font | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
 | --- | ---: | ---: | ---: | ---: |
@@ -33,7 +35,7 @@ hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.1.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.1.0)
+See the [0.2.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.2.0)
 for tested versions and known limitations.
 
 ## Build
@@ -53,14 +55,13 @@ export HB_BIN="$HOME/harfbuzz/build/util"
 export PATH="$HB_BIN:$PATH"
 
 ./fetch.sh       # Download the latest Noto sources
-./build.py       # Build all three fonts
+./build.py       # Build the three static fonts
 ./verify.py      # Check coverage, metrics, outlines and shaping
 ./proof.sh       # Render the sample images
 ```
 
 To build a single font, run `./build.py --only sans`, `--only serif` or
-`--only sans-no-cjk`. Verification requires all three fonts. The
-[verification report](verified.json) includes file sizes and SHA-256 checksums.
+`--only sans-no-cjk`. Run `./verify.py` after building all three static fonts.
 
 ## Variable Sans
 
@@ -90,6 +91,13 @@ hb-shape NotoSansBeyond64KVariableCJK.ttf '東京漢字骨' --language=ja --vari
 ./check_variable.py
 hb-shape NotoSansBeyond64KVariable.ttf 'தமிழ்' --variations=wght=550
 ```
+
+## Verify and package
+
+After building all five fonts, run `./verify.py --all` to update the
+[verification report](verified.json) with coverage, file sizes and SHA-256
+checksums. To run the same checks and stage the release files in `dist/`,
+use `./package.sh`.
 
 ## Licenses
 

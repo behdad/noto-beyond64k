@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Verify each rebuilt font using the input manifest, FontTools and HarfBuzz."""
 
+import argparse
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 import json
@@ -186,8 +187,20 @@ if __name__ == "__main__":
     os.chdir(ROOT)
     if not __debug__:
         raise SystemExit("Run without -O so all assertions are checked.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Also check variable Sans and write verified.json",
+    )
+    args = parser.parse_args()
     with ProcessPoolExecutor(max_workers=len(TARGETS)) as pool:
         results = list(pool.map(verify, TARGETS))
+    if args.all:
+        from check_variable import check
+
+        results.extend(check(cjk) for cjk in (True, False))
     report = json.dumps(results, indent=2)
     print(report)
-    Path("verified.json").write_text(report + "\n")
+    if args.all:
+        Path("verified.json").write_text(report + "\n")

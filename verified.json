@@ -34,5 +34,29 @@
     "shared_defaults_checked_without_locl": 0,
     "bytes": 19261624,
     "sha256": "d194d07415b242bbe91ec464146214baeb2acd89cb9e017bad6ad038c63d535a"
+  },
+  {
+    "file": "NotoSansBeyond64KVariableCJK.ttf",
+    "inputs": 177,
+    "variable_inputs": 28,
+    "glyphs": 178044,
+    "codepoints": 70920,
+    "mapped_above_65535": 50205,
+    "variation_sequences": 14838,
+    "shaping_comparisons": 289,
+    "bytes": 58347660,
+    "sha256": "fa4b8baba74806acea47aa0521d4d12451179aed0193c54ce5fae727fc3a8caa"
+  },
+  {
+    "file": "NotoSansBeyond64KVariable.ttf",
+    "inputs": 176,
+    "variable_inputs": 27,
+    "glyphs": 112509,
+    "codepoints": 27446,
+    "mapped_above_65535": 6731,
+    "variation_sequences": 51,
+    "shaping_comparisons": 215,
+    "bytes": 22108140,
+    "sha256": "4e72f6e454d5d57919e7accfbe8e2b77407eae25dcf20c68557beb4c69649ff8"
   }
 ]

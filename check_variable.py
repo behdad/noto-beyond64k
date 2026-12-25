@@ -2,6 +2,7 @@
 """Compare variable Sans shaping with the corresponding inputs."""
 
 import argparse
+from hashlib import sha256
 import os
 from pathlib import Path
 
@@ -47,8 +48,10 @@ def check(cjk):
     target = "sans" if cjk else "sans-no-cjk"
     original = Path(variable.build.stem(target) + ".lst").read_text().splitlines()
     sources = font.with_suffix(".lst").read_text().splitlines()
-    start = tests = 0
-    with TTFont(font) as merged:
+    start = tests = variable_inputs = 0
+    with TTFont(font, checkChecksums=2) as merged:
+        for tag in merged.reader.keys():
+            merged.reader[tag]
         assert "GVAR" in merged and "HVAR" in merged
         count = merged["MAXP"].numGlyphs
         axes = merged["fvar"].axes
@@ -80,6 +83,7 @@ def check(cjk):
                 raise ValueError((src, weight, lang, text, features, expected, actual))
             tests += 1
         with TTFont(src) as f:
+            variable_inputs += "fvar" in f
             for cp, name in f.getBestCmap().items():
                 expected_map.setdefault(cp, start + f.getGlyphID(name))
             for key, gid in verify.variation_sequences(f, start).items():
@@ -99,7 +103,18 @@ def check(cjk):
         ]
         assert all(g["g"] > 65535 for g in normal)
         assert normal != bold
-    print(f"{font}: {count:,} glyphs and {tests} shaping comparisons passed")
+    return dict(
+        file=str(font),
+        inputs=len(sources),
+        variable_inputs=variable_inputs,
+        glyphs=count,
+        codepoints=len(mappings),
+        mapped_above_65535=sum(gid > 65535 for gid in mappings.values()),
+        variation_sequences=len(sequences),
+        shaping_comparisons=tests,
+        bytes=font.stat().st_size,
+        sha256=sha256(font.read_bytes()).hexdigest(),
+    )
 
 
 if __name__ == "__main__":
@@ -107,4 +122,8 @@ if __name__ == "__main__":
         raise SystemExit("Run without -O so all assertions are checked.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cjk", action="store_true")
-    check(parser.parse_args().cjk)
+    result = check(parser.parse_args().cjk)
+    print(
+        f"{result['file']}: {result['glyphs']:,} glyphs and "
+        f"{result['shaping_comparisons']} shaping comparisons passed"
+    )

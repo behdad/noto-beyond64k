@@ -28,6 +28,9 @@ in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
 high glyph IDs. CJK defaults to Japanese forms. Set the language to
 select regional variants.
 
+The builds use the line spacing of Noto Sans or Noto Serif. For scripts with
+tall glyphs or stacked marks, allow extra space between lines.
+
 ## Try it
 
 [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
@@ -48,12 +51,12 @@ hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.3.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.3.0)
+See the [0.3.1 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.3.1)
 for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools 4cd7511c2](https://github.com/fonttools/fonttools/commit/4cd7511c22f836a6a05a94ad8284f9f252f17539) or later
+You’ll need Python 3.11+, Bash, Git, [FontTools b056f752f](https://github.com/fonttools/fonttools/commit/b056f752f4d34f2b91e599cef66c6f522971be9b) or later
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.

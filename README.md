@@ -6,12 +6,13 @@ GSUB/GPOS 1.2 and GDEF 1.4.
 
 | Font | Inputs | Glyphs | Unicode code points | Code points with GID ≥ 65,536 |
 | --- | ---: | ---: | ---: | ---: |
-| [Sans](NotoSansBeyond64K-Regular.ttf) | 177 | 178,783 | 70,920 | 50,209 |
-| [Serif](NotoSerifBeyond64K-Regular.ttf) | 39 | 104,424 | 58,477 | 25,542 |
-| [Sans without CJK](NotoSansBeyond64KNoCJK-Regular.ttf) | 176 | 113,248 | 27,446 | 6,735 |
+| [Sans](NotoSansBeyond64K-Regular.lst) | 177 | 178,783 | 70,920 | 50,209 |
+| [Serif](NotoSerifBeyond64K-Regular.lst) | 39 | 104,424 | 58,477 | 25,542 |
+| [Sans without CJK](NotoSansBeyond64KNoCJK-Regular.lst) | 176 | 113,248 | 27,446 | 6,735 |
 
-The two Sans files share the same initial glyph order. The first CJK
-glyph is 113,248 in Sans and 38,889 in Serif. Try Tamil for high glyph IDs
+The table links to the ordered input lists. The two Sans files share the same
+initial glyph order. The first CJK glyph is 113,248 in Sans and 38,889 in Serif.
+Try Tamil for high glyph IDs
 in either Sans build. See the [Sans proof](proofs/Sans.png) and
 [Serif proof](proofs/Serif.png).
 
@@ -30,6 +31,25 @@ cd ~/noto-beyond64k
 
 ## Rebuild
 
+The build uses Python 3, Git, FontTools from ~/fonttools/Lib and the
+utilities in ~/harfbuzz/build/util. Set FONTTOOLS to a different FontTools
+checkout or HB_BIN to another HarfBuzz utilities directory if needed.
+
+The build needs FontTools [#4596](https://github.com/fonttools/fonttools/pull/4596)
+and [#4597](https://github.com/fonttools/fonttools/pull/4597). Until both
+are upstream, use the following commands once in a fresh checkout. The
+build automatically prefers the resulting local `.fonttools` directory,
+unless FONTTOOLS is set.
+
+```sh
+git clone --no-checkout ~/fonttools .fonttools
+git -C .fonttools sparse-checkout set Lib Tests/merge
+git -C .fonttools checkout --detach 884f17e32ba2c21f2720048b681185d55549974a
+git -C .fonttools apply ../fonttools-merge.patch
+```
+
+Then run the build.
+
 ```sh
 cd ~/noto-beyond64k
 ./fetch.sh       # Only needed to fetch or update upstream fonts
@@ -38,13 +58,8 @@ cd ~/noto-beyond64k
 ./proof.sh       # Regenerates the PNG proofs
 ```
 
-The build uses Python 3, Git, FontTools from ~/fonttools/Lib and the
-utilities in ~/harfbuzz/build/util. Set FONTTOOLS to a different FontTools
-checkout or HB_BIN to another HarfBuzz utilities directory if needed.
-The local FontTools checkout includes two merger fixes. A copy of the
-[patch and regression tests](fonttools-merge.patch) is here for rebuilding
-from the clean revision listed in sources.txt. The merger resolves default
-variation sequences against their source cmap and puts its synthetic locl
+The merger resolves default variation sequences against their source
+cmap and puts its synthetic locl
 lookup ahead of the input font's own lookups. The Noto build handles design
 preferences and requests extension lookups to reduce packing retries.
 

@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""Verify each rebuilt font using the input manifest, FontTools and HarfBuzz."""
+
+from concurrent.futures import ProcessPoolExecutor
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from build import ROOT, TARGETS, family_name, stem, tool
+from fontTools.ttLib import TTFont
+
+SAMPLES = {
+    "": ["office AV HÉllo", "Αθήνα", "Кириллица", "fífi", "12345 AÉΩ"],
+    "Arabic": ["سلام", "السَّلَامُ", "فارسی", "۱۲۳", "عربي، تجريبي"],
+    "Hebrew": ["שָׁלוֹם"],
+    "Devanagari": ["भारत", "क्षि", "हिन्दी", "श्री"],
+    "Tamil": ["தமிழ்", "பவர்", "கொம்பு"],
+    "Telugu": ["తెలుగు"],
+    "Khmer": ["ខ្មែរ"],
+    "Gujarati": ["ગુજરાતી"],
+    "Armenian": ["Հայերեն"],
+    "Gurmukhi": ["ਪੰਜਾਬੀ"],
+    "Malayalam": ["മലയാളം"],
+    "Bengali": ["বাংলা", "ক্ষেত্র"],
+    "Tibetan": ["བོད་ཡིག"],
+    "Georgian": ["საქართველო"],
+    "Syriac": ["ܫܠܡܐ"],
+    "Ethiopic": ["አማርኛ"],
+    "Thai": ["ภาษาไทย", "น้ำ"],
+    "Lao": ["ພາສາລາວ"],
+    "Kannada": ["ಕನ್ನಡ"],
+    "Myanmar": ["မြန်မာ"],
+    "Sinhala": ["සිංහල"],
+    "Yi": ["ꀀꀁ"],
+    "Adlam": ["𞤀𞤣𞤤𞤢𞤥"],
+    "Tifinagh": ["ⵣⵓⵍ"],
+    "CJKjp": [
+        "東京漢字骨",
+        "한국어",
+        "にほんご",
+        "简体中文",
+        "東京都漢字骨",
+        "カタカナ",
+    ],
+    "Tangut": ["𗀀𗀁"],
+    "Todhri": ["\U000105c0\U000105c1"],
+    "Mongolian": ["ᠮᠣᠩᠭᠣᠯ"],
+    "SignWriting": ["𝠀𝪛"],
+    "Balinese": ["ᬩᬮᬶ"],
+    "ZanabazarSquare": ["𑨀𑨋"],
+    "Oriya": ["ଓଡ଼ିଆ"],
+}
+
+
+def shape(path, text, lang, *options):
+    result = subprocess.check_output(
+        [
+            tool("hb-shape"),
+            "--no-glyph-names",
+            *options,
+            "-O",
+            "json",
+            "--language=" + lang,
+            path,
+            text,
+        ]
+    )
+    return json.loads(result)
+
+
+def compare_shapes(source, merged, script, start):
+    tested = 0
+    for text in SAMPLES.get(script, ()):
+        languages = ["ja", "zh-cn", "zh-hk", "zh-tw", "ko"] if "骨" in text else ["und"]
+        for lang in languages:
+            expected = shape(source, text, lang)
+            actual = shape(merged, text, lang)
+            if not expected or any(not item["g"] for item in expected):
+                raise ValueError(f"Bad sample for {source}: {text}")
+            for item in expected:
+                item["g"] += start
+            if actual != expected:
+                raise ValueError(f"{merged} {text} ({lang})\n{expected=}\n{actual=}")
+            tested += 1
+    return tested
+
+
+def variation_sequences(font, start=0):
+    # Format 14 suffices if all non-default variation glyphs fit in 16 bits.
+    nominal = font.getBestCmap()
+    return {
+        (cp, vs): start + font.getGlyphID(glyph or nominal[cp])
+        for sub in font["cmap"].tables
+        if sub.format in (14, 15)
+        for vs, pairs in sub.uvsDict.items()
+        for cp, glyph in pairs
+    }
+
+
+def verify(target):
+    family, _ = TARGETS[target]
+    path = Path(stem(target) + ".ttf")
+    inputs = path.with_suffix(".lst").read_text().splitlines()
+    t = TTFont(path, checkChecksums=2)
+    for tag in t.reader.keys():
+        t.reader[tag]  # Checksum validation also for lazily accessed tables.
+    required = {"GLYF", "LOCA", "MAXP", "HMTX", "HHEA"}
+    assert required.issubset(t.keys())
+    assert not (
+        {"fvar", "gvar", "GVAR"} | {tag.lower() for tag in required}
+    ).intersection(t.keys())
+    assert t["head"].unitsPerEm == 1000 and t["OS/2"].usWeightClass == 400
+    assert t["name"].getDebugName(1) == family_name(target)
+    assert t["name"].getDebugName(6) == stem(target)
+    for tag, version in (("GSUB", 0x10002), ("GPOS", 0x10002), ("GDEF", 0x10004)):
+        assert t[tag].table.Version == version
+    order = t.getGlyphOrder()
+    count = len(order)
+    assert (
+        count == t["MAXP"].numGlyphs == len(t["GLYF"].glyphs) == len(t["HMTX"].metrics)
+    )
+    offsets = t["LOCA"].locations
+    assert count > 65535 and len(offsets) == count + 1
+    assert offsets[0] == 0 and offsets[-1] == t.reader.tables["GLYF"].length
+    assert all(a <= b for a, b in zip(offsets, offsets[1:]))
+    expected = {}
+    uvs = {}
+    shared_defaults = {}
+    start = samples = 0
+    for src in inputs:
+        with TTFont(src) as f:
+            assert "fvar" not in f and f["head"].unitsPerEm == 1000
+            nominal = f.getBestCmap()
+            for cp, name in nominal.items():
+                expected.setdefault(cp, start + f.getGlyphID(name))
+            for pair, gid in variation_sequences(f, start).items():
+                cp, _ = pair
+                if (
+                    pair not in uvs
+                    and gid != expected[cp]
+                    and gid == start + f.getGlyphID(nominal[cp])
+                ):
+                    shared_defaults[pair] = gid
+                uvs.setdefault(pair, gid)
+            for i, name in enumerate(f.getGlyphOrder(), start):
+                if t["HMTX"].metrics[order[i]] != f["hmtx"].metrics[name]:
+                    raise ValueError(f"Changed metrics at {src} {name} (gid {i})")
+            script = (
+                Path(src).stem.removeprefix("Noto" + family).removesuffix("-Regular")
+            )
+            samples += compare_shapes(src, path, script, start)
+            start += f["maxp"].numGlyphs
+    assert start == count
+    actual = {cp: t.getGlyphID(name) for cp, name in t.getBestCmap().items()}
+    assert expected == actual and max(actual.values()) < count
+    assert uvs == variation_sequences(t)
+    # Explicitly test sequences sharing a character with another input.
+    for (cp, vs), gid in shared_defaults.items():
+        row = shape(path, chr(cp) + chr(vs), "und", "--features=-locl")
+        assert [g["g"] for g in row] == [gid], (path, cp, vs, gid, row)
+    high = sum(gid >= 65536 for gid in actual.values())
+    assert high > 0 and samples > 0
+    subprocess.run([tool("hb-draw-all"), path, "ot"], check=True)
+    return dict(
+        file=str(path),
+        inputs=len(inputs),
+        glyphs=count,
+        codepoints=len(actual),
+        mapped_above_65535=high,
+        variation_sequences=len(uvs),
+        shaping_comparisons=samples,
+        shared_defaults_checked_without_locl=len(shared_defaults),
+        bytes=path.stat().st_size,
+        sha256=sha256(path.read_bytes()).hexdigest(),
+    )
+
+
+if __name__ == "__main__":
+    os.chdir(ROOT)
+    if not __debug__:
+        raise SystemExit("Run without -O so all assertions are checked.")
+    with ProcessPoolExecutor(max_workers=len(TARGETS)) as pool:
+        results = list(pool.map(verify, TARGETS))
+    report = json.dumps(results, indent=2)
+    print(report)
+    Path("verified.json").write_text(report + "\n")

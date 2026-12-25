@@ -1,0 +1,12 @@
+# Sparse upstream checkouts
+/upstream/
+/cjk/
+/emoji/
+
+# Intermediate Regular instances, build logs and generated release assets
+/regular/
+/logs/
+/*.ttf
+/*.tmp
+/dist/
+__pycache__/

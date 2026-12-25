@@ -1,0 +1,253 @@
+diff --git a/Lib/fontTools/merge/cmap.py b/Lib/fontTools/merge/cmap.py
+index 12b7e5947..9a3c5990c 100644
+--- a/Lib/fontTools/merge/cmap.py
++++ b/Lib/fontTools/merge/cmap.py
+@@ -55,20 +55,21 @@ def _glyphsAreSame(
+ 
+ 
+ def computeMegaUvs(merger, uvsTables):
+-    """Returns merged UVS mappings (cmap formats 14 and 15)."""
++    """Merge pairs of UVS subtables (format 14 or 15) and source cmaps."""
+     uvsDict = {}
+     cmap = merger.cmap
+-    for table in uvsTables:
++    for table, sourceCmap in uvsTables:
+         for variationSelector, uvsMapping in table.uvsDict.items():
+-            if variationSelector not in uvsDict:
+-                uvsDict[variationSelector] = {}
++            mappings = uvsDict.setdefault(variationSelector, {})
+             for unicodeValue, glyphName in uvsMapping:
++                # A default UVS refers to the nominal glyph of its source font.
++                # It may need an explicit mapping if an earlier font won the base.
++                if glyphName is None:
++                    glyphName = sourceCmap.get(unicodeValue)
+                 if cmap.get(unicodeValue) == glyphName:
+-                    # this is a default variation
+                     glyphName = None
+-                    # prefer previous glyph id if both fonts defined UVS
+-                if unicodeValue not in uvsDict[variationSelector]:
+-                    uvsDict[variationSelector][unicodeValue] = glyphName
++                # Prefer the first font defining this sequence.
++                mappings.setdefault(unicodeValue, glyphName)
+ 
+     for variationSelector in uvsDict:
+         uvsDict[variationSelector] = [*uvsDict[variationSelector].items()]
+@@ -167,14 +168,15 @@ def computeMegaCmap(merger, cmapTables):
+                     subtable.platformID,
+                     subtable.platEncID,
+                 )
+-        if format12 is not None:
+-            chosenCmapTables.append((format12, fontIdx))
+-        elif format4 is not None:
+-            chosenCmapTables.append((format4, fontIdx))
++        nominal = format12 if format12 is not None else format4
++        if nominal is not None:
++            chosenCmapTables.append((nominal, fontIdx))
+ 
+         uvsTable = _getUvsTable(table)
+         if uvsTable is not None:
+-            chosenUvsTables.append(uvsTable)
++            chosenUvsTables.append(
++                (uvsTable, nominal.cmap if nominal is not None else {})
++            )
+ 
+     # Build the unicode mapping
+     merger.cmap = cmap = {}
+diff --git a/Lib/fontTools/merge/layout.py b/Lib/fontTools/merge/layout.py
+index 474ca04a5..10ce7869e 100644
+--- a/Lib/fontTools/merge/layout.py
++++ b/Lib/fontTools/merge/layout.py
+@@ -304,7 +304,9 @@ def merge(self, m, tables):
+                             table.table.LookupList2 = lookupList
+                         else:
+                             table.table.LookupList = lookupList
+-                    lookupList.Lookup.append(synthLookup)
++                    # Lookups run in LookupList order. Select this font's copy
++                    # of the glyph before its own locl substitutions run.
++                    lookupList.Lookup.insert(0, synthLookup)
+                     lookupList.LookupCount += 1
+ 
+                 if feature.Feature.LookupListIndex[:1] != [synthLookup]:
+diff --git a/Tests/merge/data/CFFFont_expected.ttx b/Tests/merge/data/CFFFont_expected.ttx
+index b3d468943..7024c84d8 100644
+--- a/Tests/merge/data/CFFFont_expected.ttx
++++ b/Tests/merge/data/CFFFont_expected.ttx
+@@ -25509,7 +25509,7 @@ GSUB
+         <FeatureTag value="calt"/>
+         <Feature>
+           <!-- LookupCount=1 -->
+-          <LookupListIndex index="0" value="91"/>
++          <LookupListIndex index="0" value="92"/>
+         </Feature>
+       </FeatureRecord>
+       <FeatureRecord index="2">
+@@ -25530,7 +25530,7 @@ GSUB
+         <FeatureTag value="dnom"/>
+         <Feature>
+           <!-- LookupCount=1 -->
+-          <LookupListIndex index="0" value="94"/>
++          <LookupListIndex index="0" value="95"/>
+         </Feature>
+       </FeatureRecord>
+       <FeatureRecord index="5">
+@@ -25593,8 +25593,8 @@ GSUB
+         <FeatureTag value="locl"/>
+         <Feature>
+           <!-- LookupCount=2 -->
+-          <LookupListIndex index="0" value="96"/>
+-          <LookupListIndex index="1" value="95"/>
++          <LookupListIndex index="0" value="91"/>
++          <LookupListIndex index="1" value="96"/>
+         </Feature>
+       </FeatureRecord>
+       <FeatureRecord index="14">
+@@ -25615,7 +25615,7 @@ GSUB
+         <FeatureTag value="numr"/>
+         <Feature>
+           <!-- LookupCount=1 -->
+-          <LookupListIndex index="0" value="93"/>
++          <LookupListIndex index="0" value="94"/>
+         </Feature>
+       </FeatureRecord>
+       <FeatureRecord index="17">
+@@ -29191,6 +29191,17 @@ GSUB
+         </SingleSubst>
+       </Lookup>
+       <Lookup index="91">
++        <LookupType value="1"/>
++        <LookupFlag value="0"/>
++        <!-- SubTableCount=1 -->
++        <SingleSubst index="0">
++          <Substitution in="exclam" out="exclam.1"/>
++          <Substitution in="quoteleft" out="quoteleft.1"/>
++          <Substitution in="quoteright" out="quoteright.1"/>
++          <Substitution in="space" out="space.1"/>
++        </SingleSubst>
++      </Lookup>
++      <Lookup index="92">
+         <LookupType value="6"/>
+         <LookupFlag value="0"/>
+         <!-- SubTableCount=1 -->
+@@ -29210,11 +29221,11 @@ GSUB
+           <!-- SubstCount=1 -->
+           <SubstLookupRecord index="0">
+             <SequenceIndex value="0"/>
+-            <LookupListIndex value="92"/>
++            <LookupListIndex value="93"/>
+           </SubstLookupRecord>
+         </ChainContextSubst>
+       </Lookup>
+-      <Lookup index="92">
++      <Lookup index="93">
+         <LookupType value="1"/>
+         <LookupFlag value="0"/>
+         <!-- SubTableCount=1 -->
+@@ -29222,7 +29233,7 @@ GSUB
+           <Substitution in="f" out="f.alt"/>
+         </SingleSubst>
+       </Lookup>
+-      <Lookup index="93">
++      <Lookup index="94">
+         <LookupType value="1"/>
+         <LookupFlag value="0"/>
+         <!-- SubTableCount=1 -->
+@@ -29239,7 +29250,7 @@ GSUB
+           <Substitution in="zero" out="zero.numr"/>
+         </SingleSubst>
+       </Lookup>
+-      <Lookup index="94">
++      <Lookup index="95">
+         <LookupType value="1"/>
+         <LookupFlag value="0"/>
+         <!-- SubTableCount=1 -->
+@@ -29256,23 +29267,12 @@ GSUB
+           <Substitution in="zero" out="zero.dnom"/>
+         </SingleSubst>
+       </Lookup>
+-      <Lookup index="95">
+-        <LookupType value="1"/>
+-        <LookupFlag value="0"/>
+-        <!-- SubTableCount=1 -->
+-        <SingleSubst index="0">
+-          <Substitution in="space.1" out="space.1"/>
+-        </SingleSubst>
+-      </Lookup>
+       <Lookup index="96">
+         <LookupType value="1"/>
+         <LookupFlag value="0"/>
+         <!-- SubTableCount=1 -->
+         <SingleSubst index="0">
+-          <Substitution in="exclam" out="exclam.1"/>
+-          <Substitution in="quoteleft" out="quoteleft.1"/>
+-          <Substitution in="quoteright" out="quoteright.1"/>
+-          <Substitution in="space" out="space.1"/>
++          <Substitution in="space.1" out="space.1"/>
+         </SingleSubst>
+       </Lookup>
+     </LookupList>
+diff --git a/Tests/merge/merge_test.py b/Tests/merge/merge_test.py
+index 58b812e24..ecacd2998 100644
+--- a/Tests/merge/merge_test.py
++++ b/Tests/merge/merge_test.py
+@@ -432,6 +432,32 @@ def test_merge_sorts_feature_records(table, shared, unique, rule):
+     assert features_by_script == {"grek": (unique, 1), "latn": (shared, 2)}
+ 
+ 
++@pytest.mark.parametrize("extended", [False, True])
++def test_merge_synthetic_locl_precedes_source_locl(extended):
++    first = _make_fontfile_with_glyphs(0x5B57, 2)
++    second = ttLib.TTFont(_make_fontfile_with_glyphs(0x5B57, 3))
++    base, localized = second.getGlyphOrder()[1:]
++    addOpenTypeFeaturesFromString(
++        second,
++        f"feature locl {{ script hani; language ZHS; sub {base} by {localized}; }} locl;",
++    )
++    if extended:
++        upper_tables(second)
++
++    merged = _merge_and_recompile([first, second])
++    gsub = merged["GSUB"].table
++    features = gsub.FeatureList2 if extended else gsub.FeatureList
++    lookups = gsub.LookupList2 if extended else gsub.LookupList
++    (record,) = features.FeatureRecord
++    assert record.FeatureTag == "locl"
++    # Shapers apply lookups in LookupList order, regardless of feature order.
++    assert record.Feature.LookupListIndex == [0, 1]
++    default = merged.getBestCmap()[0x5B57]
++    base, localized = merged.getGlyphOrder()[-2:]
++    assert lookups.Lookup[0].SubTable[0].mapping == {default: base}
++    assert lookups.Lookup[1].SubTable[0].mapping == {base: localized}
++
++
+ @pytest.mark.parametrize("first_in_memory", [False, True])
+ def test_merge_ttfont_inputs(first_in_memory, tmp_path):
+     first = ttLib.TTFont(_make_fontfile_with_glyphs(0xE000, 2))
+@@ -458,6 +484,28 @@ def test_merge_ttfont_inputs(first_in_memory, tmp_path):
+     assert merged["hmtx"].metrics[cmap[0xE001]] == (777, 11)
+ 
+ 
++@pytest.mark.parametrize("first_count", [2, 0xFFFF])
++def test_merge_default_uvs_with_shared_base(first_count):
++    # Both inputs map the same character. The first owns the nominal glyph
++    # and the shared sequence, but the second owns the other sequence.
++    first = ttLib.TTFont(_make_fontfile_with_glyphs(0x10000, first_count))
++    second = ttLib.TTFont(_make_fontfile_with_glyphs(0x10000, 2))
++    shared = (0x10000, 0xE0100, None)
++    FontBuilder(font=first).setupCharacterMap(first.getBestCmap(), uvs=[shared])
++    FontBuilder(font=second).setupCharacterMap(
++        second.getBestCmap(), uvs=[shared, (0x10000, 0xE0101, None)]
++    )
++
++    merged = _merge_and_recompile([first, second])
++    assert merged.getGlyphID(merged.getBestCmap()[0x10000]) == 1
++    uvs = merged["cmap"].getcmap(0, 5)
++    assert uvs.uvsDict == {
++        0xE0100: [(0x10000, None)],
++        0xE0101: [(0x10000, merged.getGlyphOrder()[-1])],
++    }
++    assert uvs.format == (15 if first_count == 0xFFFF else 14)
++
++
+ @pytest.mark.parametrize("first_format", [14, 15])
+ @pytest.mark.parametrize("second_format", [14, 15])
+ @pytest.mark.parametrize("high_glyph_ids", [False, True])

@@ -47,12 +47,7 @@ def stem(target):
     return family_name(target).replace(" ", "") + "-Regular"
 
 
-def cjk_regular(family):
-    name = f"Noto{family}CJKjp"
-    root = Path("cjk") / family
-    vf = root / "Variable/TTF" / (name + "-VF.ttf")
-    otf = root / "OTF/Japanese" / (name + "-Regular.otf")
-    dest = Path("regular") / (name + "-Regular.ttf")
+def subset_cjk(vf, dest, weight, *options):
     # Use all glyphs, including the non-default regional variants.
     subprocess.run(
         [
@@ -62,13 +57,23 @@ def cjk_regular(family):
             "--unicodes=*",
             "--layout-features=*",
             "--name-IDs=*",
-            "--variations=wght=400",
+            f"--variations=wght={weight}",
             "--no-hinting",
+            *options,
             "-o",
             dest,
         ],
         check=True,
     )
+
+
+def cjk_regular(family):
+    name = f"Noto{family}CJKjp"
+    root = Path("cjk") / family
+    vf = root / "Variable/TTF" / (name + "-VF.ttf")
+    otf = root / "OTF/Japanese" / (name + "-Regular.otf")
+    dest = Path("regular") / (name + "-Regular.ttf")
+    subset_cjk(vf, dest, "400")
     with TTFont(dest) as static, TTFont(otf) as reference, TTFont(vf) as source:
         if not (
             static["maxp"].numGlyphs == source["maxp"].numGlyphs
@@ -223,7 +228,11 @@ def save(merger, font, name, family, input_count):
         4: family + " Regular",
         5: f"Version 1.000; experimental merge {revision}",
         6: name,
-        10: "Experimental Beyond64K merge of Noto Regular fonts.",
+        10: (
+            "Experimental Beyond64K merge of Noto variable and Regular fonts."
+            if "fvar" in font
+            else "Experimental Beyond64K merge of Noto Regular fonts."
+        ),
     }.items():
         font["name"].setName(value, key, 3, 1, 0x409)
 

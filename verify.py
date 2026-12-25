@@ -52,6 +52,7 @@ SAMPLES = {
     "ZanabazarSquare": ["𑨀𑨋"],
     "Oriya": ["ଓଡ଼ିଆ"],
 }
+SAMPLES["NotoNaskhArabic"] = SAMPLES["Arabic"] + ["بـي، نعم؟", "اُردُو ۱۲۳۴۵۶۷۸۹۰"]
 
 
 def shape(path, text, lang, *options):
@@ -73,7 +74,11 @@ def shape(path, text, lang, *options):
 def compare_shapes(source, merged, script, start):
     tested = 0
     for text in SAMPLES.get(script, ()):
-        languages = ["ja", "zh-cn", "zh-hk", "zh-tw", "ko"] if "骨" in text else ["und"]
+        languages = ["und"]
+        if "骨" in text:
+            languages = ["ja", "zh-cn", "zh-hk", "zh-tw", "ko"]
+        elif script == "NotoNaskhArabic":
+            languages = ["ar", "fa", "ur"]
         for lang in languages:
             expected = shape(source, text, lang)
             actual = shape(merged, text, lang)

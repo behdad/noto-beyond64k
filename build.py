@@ -21,8 +21,7 @@ from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables.otBase import OverflowErrorRecord
 
-# Each entry describes a separate output. Keep CJK last to preserve the
-# glyph IDs of the smaller Sans build throughout the larger one.
+# Both Sans builds share the same glyph order up to the CJK glyphs.
 TARGETS = {
     "sans": ("Sans", True),
     "serif": ("Serif", True),
@@ -117,6 +116,12 @@ def prepare():
             raise ValueError(f"Missing base Noto {family} Regular")
         if include_cjk:
             inputs.append(cjk_regular(family))
+        if family == "Serif":
+            # Keep existing glyph IDs stable and exercise Arabic shaping above 64K.
+            inputs.append(
+                Path("upstream/fonts/NotoNaskhArabic/unhinted/ttf")
+                / "NotoNaskhArabic-Regular.ttf"
+            )
         Path(stem(target) + ".lst").write_text("".join(f"{p}\n" for p in inputs))
     print(f"Found {len(files)} upstream Regular TTFs", flush=True)
     with open("sources.txt", "w") as out:

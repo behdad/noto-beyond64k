@@ -13,15 +13,15 @@
   },
   {
     "file": "NotoSerifBeyond64K-Regular.ttf",
-    "inputs": 39,
-    "glyphs": 104424,
-    "codepoints": 58477,
-    "mapped_above_65535": 25542,
+    "inputs": 40,
+    "glyphs": 105839,
+    "codepoints": 59688,
+    "mapped_above_65535": 26753,
     "variation_sequences": 14787,
-    "shaping_comparisons": 48,
+    "shaping_comparisons": 69,
     "shared_defaults_checked_without_locl": 9,
-    "bytes": 43371252,
-    "sha256": "34fc405f361ad9a8fd443296f2aa477bbfc0541d1ca239136e9dbaeaaabe991a"
+    "bytes": 43525696,
+    "sha256": "32767f6dab1e96f2cb9181e37954537e10a177d2c957df47ae23d4da1f203244"
   },
   {
     "file": "NotoSansBeyond64KNoCJK-Regular.ttf",

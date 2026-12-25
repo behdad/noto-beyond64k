@@ -6,12 +6,13 @@ and rendering. All three are static Regular fonts for horizontal text.
 | Font | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
 | --- | ---: | ---: | ---: | ---: |
 | [Sans](proofs/Sans.png) | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
-| [Serif](proofs/Serif.png) | 104,424 | 58,477 | 25,542 | [39](NotoSerifBeyond64K-Regular.lst) |
+| [Serif](proofs/Serif.png) | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
 | Sans without CJK | 113,248 | 27,446 | 6,735 | [176](NotoSansBeyond64KNoCJK-Regular.lst) |
 
 Both Sans fonts use the same glyph IDs for their shared glyphs. Try Tamil
-to exercise high glyph IDs in either one. The CJK fonts default to Japanese
-forms. Set the language to select regional variants.
+in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
+high glyph IDs. CJK defaults to Japanese forms. Set the language to
+select regional variants.
 
 ## Try it
 
@@ -25,6 +26,7 @@ hb-shape NotoSerifBeyond64K-Regular.ttf -u 749B,749C --language=zh-hk --no-glyph
 # [65535=0+1000|65536=1+1000]
 
 hb-shape NotoSansBeyond64K-Regular.ttf 'தமிழ்' --no-glyph-names
+hb-shape NotoSerifBeyond64K-Regular.ttf 'السَّلَامُ' --no-glyph-names
 hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 ```
 

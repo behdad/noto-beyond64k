@@ -17,6 +17,7 @@ Office AV — Zürich
     if [[ "$family" == Serif ]]; then
         text='Noto Serif Beyond64K
 Office AV — Zürich
+العَرَبِيَّةُ   فارسی
 שָׁלוֹם
 नमस्ते दुनिया
 தமிழ்

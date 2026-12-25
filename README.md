@@ -54,6 +54,14 @@ for sizes, SHA-256 digests and verification counts. Each .lst records the
 ordered paths used by that font. The three source repositories are sparse
 checkouts, so their other blobs may require a network connection.
 
+## Release files
+
+Run `./package.sh` to check all three fonts and stage them in `dist/` with
+the license, verification report and SHA256SUMS. The script stays local.
+Use the files in that directory as GitHub Release assets. The source
+repository tracks the build, manifests, verification report and sample
+proofs. Downloaded fonts and generated TTFs are excluded from Git.
+
 ## Earlier merge
 
 The old file at ~/noto-fonts/unhinted/ttf/merged-beyond64k.ttf matches the

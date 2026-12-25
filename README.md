@@ -33,9 +33,10 @@ hb-shape NotoSerifBeyond64K-Regular.ttf 'السَّلَامُ' --no-glyph-names
 hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 ```
 
-Use HarfBuzz’s default OpenType font functions. In testing, FreeType 2.13.3
-returned missing glyphs with `--font-funcs=ft`, and OTS 9.3.0 rejected
-all three fonts.
+The FreeType 2.15.0 and Fontations backends also work. Run
+`hb-shape --list-font-funcs` to see which ones your build includes.
+See the [0.1.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.1.0)
+for tested versions and known limitations.
 
 ## Build
 

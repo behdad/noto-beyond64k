@@ -12,35 +12,40 @@ GSUB/GPOS 1.2 and GDEF 1.4.
 
 The table links to the ordered input lists. The two Sans files share the same
 initial glyph order. The first CJK glyph is 113,248 in Sans and 38,889 in Serif.
-Try Tamil for high glyph IDs
-in either Sans build. See the [Sans proof](proofs/Sans.png) and
+Try Tamil for high glyph IDs in either Sans build.
+See the [Sans proof](proofs/Sans.png) and
 [Serif proof](proofs/Serif.png).
 
 ## Try it
 
-Use a Beyond64K-capable build. On this machine HarfBuzz 15.2.0 shapes
-the samples correctly. The system hb-shape 11.5.1 returns uniform 500-unit
-advances and misses substitutions on these fonts.
+After building the fonts, try these examples with a Beyond64K-capable
+HarfBuzz build. The samples passed with HarfBuzz 15.2.0. In testing,
+`hb-shape` 11.5.1 returned uniform 500-unit advances and missed substitutions.
 
 ```sh
-cd ~/noto-beyond64k
-~/harfbuzz/build/util/hb-shape NotoSansBeyond64K-Regular.ttf 'தமிழ்' --no-glyph-names
-~/harfbuzz/build/util/hb-shape NotoSerifBeyond64K-Regular.ttf '漢字骨' --language=zh-cn
-~/harfbuzz/build/util/hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
+export PATH="${HB_BIN:-$HOME/harfbuzz/build/util}:$PATH"
+hb-shape NotoSansBeyond64K-Regular.ttf 'தமிழ்' --no-glyph-names
+hb-shape NotoSerifBeyond64K-Regular.ttf '漢字骨' --language=zh-cn
+hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 ```
 
 ## Rebuild
 
-The build uses Python 3, Git, FontTools from ~/fonttools/Lib and the
-utilities in ~/harfbuzz/build/util. Set FONTTOOLS to a different FontTools
-checkout or HB_BIN to another HarfBuzz utilities directory if needed.
+The build uses Python 3.11 or later, Bash, Git, [FontTools](https://github.com/fonttools/fonttools)
+and [HarfBuzz](https://github.com/harfbuzz/harfbuzz). The scripts look for
+the FontTools checkout in `~/fonttools` and HarfBuzz utilities in
+`~/harfbuzz/build/util`. Set `FONTTOOLS` and `HB_BIN` to override these paths.
+Use the HarfBuzz build directory for access to `hb-draw-all`, which
+verification needs alongside `hb-shape`. Building uses `hb-subset` and
+the optional proofs use `hb-view`.
 
 Use the FontTools revision in [sources.txt](sources.txt) or a later version
 that includes [#4596](https://github.com/fonttools/fonttools/pull/4596)
 and [#4597](https://github.com/fonttools/fonttools/pull/4597).
 
 ```sh
-cd ~/noto-beyond64k
+git clone https://github.com/behdad/noto-beyond64k.git
+cd noto-beyond64k
 ./fetch.sh       # Only needed to fetch or update upstream fonts
 ./build.py       # Or use --only sans, --only serif or --only sans-no-cjk
 ./verify.py      # Checks all three outputs
@@ -68,8 +73,8 @@ proofs. Downloaded fonts and generated TTFs are excluded from Git.
 
 ## Earlier merge
 
-The old file at ~/noto-fonts/unhinted/ttf/merged-beyond64k.ttf matches the
-182 inputs in NotoSans.lst in that directory. Concatenating their glyph
+The earlier `merged-beyond64k.ttf` in the Noto Fonts checkout matches the
+182 inputs in `unhinted/ttf/NotoSans.lst`. Concatenating their glyph
 orders gives 104,404 glyphs. Taking the first input mapping for each Unicode
 value, shifted by the preceding glyph counts, reproduces all 26,768 nominal
 mappings in the old file. NotoSans.lst.devalast would give 101,862 glyphs.
@@ -116,5 +121,5 @@ outlines of every glyph. Shaping tests cover representative strings
 and selected script and feature combinations.
 
 The fonts are under the [SIL Open Font License 1.1](OFL.txt). See also
-the [CJK license](cjk/Sans/LICENSE) and the source copyright notices
+the [CJK license](https://github.com/notofonts/noto-cjk/blob/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE) and the source copyright notices
 embedded in name ID 0 of each output.

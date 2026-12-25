@@ -51,12 +51,12 @@ hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.3.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.3.0)
+See the [0.3.1 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.3.1)
 for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools 1c5f23865](https://github.com/fonttools/fonttools/commit/1c5f23865728ed5b4e4fbe9db98f2e32f80193cb) or later
+You’ll need Python 3.11+, Bash, Git, [FontTools b056f752f](https://github.com/fonttools/fonttools/commit/b056f752f4d34f2b91e599cef66c6f522971be9b) or later
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.

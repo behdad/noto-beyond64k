@@ -60,6 +60,7 @@ To build a single font, run `./build.py --only sans`, `--only serif` or
 `--only sans-no-cjk`. Verification requires all three fonts. The
 [verification report](verified.json) includes file sizes and SHA-256 checksums.
 
-## License
+## Licenses
 
-[SIL Open Font License 1.1](OFL.txt) · [Noto CJK license](https://github.com/notofonts/noto-cjk/blob/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE)
+The code uses the [MIT License](LICENSE). The fonts use the
+[SIL Open Font License 1.1](OFL.txt), including [Noto CJK](https://github.com/notofonts/noto-cjk/blob/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE).

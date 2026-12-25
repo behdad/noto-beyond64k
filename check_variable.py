@@ -64,6 +64,7 @@ def check(target):
         for tag in merged.reader.keys():
             merged.reader[tag]
         assert "GVAR" in merged and "HVAR" in merged
+        verify.check_line_metrics(merged, sources)
         count = merged["MAXP"].numGlyphs
         axes = merged["fvar"].axes
         assert all(a.flags & 1 for a in axes[1:])

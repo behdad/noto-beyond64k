@@ -1,6 +1,6 @@
 https://github.com/notofonts/notofonts.github.io.git 1409e184a48efb0d93ce4513f9ae5b4e07716afd
 https://github.com/notofonts/noto-cjk.git f8d157532fbfaeda587e826d4cd5b21a49186f7c
 FontTools 4.69.2.dev0
-FontTools revision 4cd7511c22f836a6a05a94ad8284f9f252f17539
+FontTools revision 1c5f23865728ed5b4e4fbe9db98f2e32f80193cb
 hb-subset (HarfBuzz) 15.2.0
 SOURCE_DATE_EPOCH 1798161971

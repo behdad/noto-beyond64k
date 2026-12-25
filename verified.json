@@ -9,7 +9,7 @@
     "shaping_comparisons": 81,
     "shared_defaults_checked_without_locl": 8,
     "bytes": 40732252,
-    "sha256": "92c0781e3d09f2ed4a105f921f07f9a3fee165f4b4fc7814189a5276d4857a79"
+    "sha256": "8b6833b9f1c7380675a85e61f1edf31fadd2f7669f629ca0c0430ee3aeade411"
   },
   {
     "file": "NotoSerifBeyond64K-Regular.ttf",
@@ -21,7 +21,7 @@
     "shaping_comparisons": 86,
     "shared_defaults_checked_without_locl": 9,
     "bytes": 43526700,
-    "sha256": "608a2a204f045ca399ce4c224e0ccc595745a30d2f86fb0be947360d6e769b2f"
+    "sha256": "91de14f919701b1421e195a12dad9444fc9a89527e135ffd1a659a29dde53a08"
   },
   {
     "file": "NotoSansBeyond64KNoCJK-Regular.ttf",
@@ -33,7 +33,7 @@
     "shaping_comparisons": 67,
     "shared_defaults_checked_without_locl": 0,
     "bytes": 19261436,
-    "sha256": "5ba0452865f8c91f875de91fe404eb51207dae61feef7d2bddab75de179f5be6"
+    "sha256": "620c93a8954c6315f7eb5da04e0f313b5ccbada7c16d56025e6bb63a4042ceec"
   },
   {
     "file": "NotoSansBeyond64KVariableCJK.ttf",
@@ -45,7 +45,7 @@
     "variation_sequences": 14838,
     "shaping_comparisons": 409,
     "bytes": 58347572,
-    "sha256": "aa9385942a9cc5e6751898cba2aa288a85409f4d714c4121af0b74a75d79ee10"
+    "sha256": "e69637f8b6bfdc57aeda554d31038cfa830f6dcfaabc3e6b758311278325d400"
   },
   {
     "file": "NotoSerifBeyond64KVariable.ttf",
@@ -57,7 +57,7 @@
     "variation_sequences": 14787,
     "shaping_comparisons": 434,
     "bytes": 71657168,
-    "sha256": "f03f34944555cf93b83253325e05aa02d0abc0b77a571366ad19b6a5ec45372c"
+    "sha256": "64a80a6c1fe8adb62f98c096451b6674906e9f60fc7832ed89c44fe1cd3e189a"
   },
   {
     "file": "NotoSansBeyond64KVariable.ttf",
@@ -69,6 +69,6 @@
     "variation_sequences": 51,
     "shaping_comparisons": 335,
     "bytes": 22108000,
-    "sha256": "3bf9d0844f5b848ff2bd2aa3d1037c9d792a6e4cb256c477b272327dca24348f"
+    "sha256": "f90e43f8f7f6d2fc106661b6fc5e523e4d5d0607f2de224d05a9715ff0d1b65d"
   }
 ]

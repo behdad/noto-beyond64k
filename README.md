@@ -28,6 +28,9 @@ in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
 high glyph IDs. CJK defaults to Japanese forms. Set the language to
 select regional variants.
 
+The builds use the line spacing of Noto Sans or Noto Serif. For scripts with
+tall glyphs or stacked marks, allow extra space between lines.
+
 ## Try it
 
 [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
@@ -53,7 +56,7 @@ for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools 4cd7511c2](https://github.com/fonttools/fonttools/commit/4cd7511c22f836a6a05a94ad8284f9f252f17539) or later
+You’ll need Python 3.11+, Bash, Git, [FontTools 1c5f23865](https://github.com/fonttools/fonttools/commit/1c5f23865728ed5b4e4fbe9db98f2e32f80193cb) or later
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.

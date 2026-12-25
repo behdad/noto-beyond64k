@@ -119,6 +119,23 @@ def variation_sequences(font, start=0):
     }
 
 
+def check_line_metrics(merged, sources):
+    """Use the first input for line spacing and all inputs for clipping."""
+    with TTFont(sources[0], lazy=True) as base:
+        for field in ("ascent", "descent", "lineGap"):
+            assert getattr(merged["HHEA"], field) == getattr(base["hhea"], field), field
+        for field in ("sTypoAscender", "sTypoDescender", "sTypoLineGap"):
+            assert getattr(merged["OS/2"], field) == getattr(base["OS/2"], field), field
+
+    ascent = descent = 0
+    for path in sources:
+        with TTFont(path, lazy=True) as source:
+            ascent = max(ascent, source["OS/2"].usWinAscent)
+            descent = max(descent, source["OS/2"].usWinDescent)
+    assert merged["OS/2"].usWinAscent == ascent
+    assert merged["OS/2"].usWinDescent == descent
+
+
 def verify(target):
     family, _ = TARGETS[target]
     path = Path(stem(target) + ".ttf")
@@ -132,6 +149,7 @@ def verify(target):
         {"fvar", "gvar", "GVAR"} | {tag.lower() for tag in required}
     ).intersection(t.keys())
     assert t["head"].unitsPerEm == 1000 and t["OS/2"].usWeightClass == 400
+    check_line_metrics(t, inputs)
     assert t["name"].getDebugName(1) == family_name(target)
     assert t["name"].getDebugName(6) == stem(target)
     for tag, version in (("GSUB", 0x10002), ("GPOS", 0x10002), ("GDEF", 0x10004)):

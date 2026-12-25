@@ -29,3 +29,7 @@ Office AV — Zürich
         --foreground=172936 --background=FCFAF6 \
         "Noto${family}Beyond64K-Regular.ttf" "$text" -o "proofs/$family.png"
 done
+
+"$hb_view" --draw --language=ar --font-size=144 --font-extents=148,54,0 --margin=24 \
+    --foreground=172825 --background=F8F6F0 \
+    NotoSansBeyond64K-Regular.ttf 'السَّلَامُ' -o proofs/Arabic.png

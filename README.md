@@ -1,19 +1,19 @@
 # Noto Beyond64K
 
 Experimental Noto fonts for testing 24-bit glyph IDs in horizontal text.
-[Download the three Regular fonts and two variable Sans fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
-or build the [static fonts](#build) and [variable Sans](#variable-sans) from source.
+[Download three Regular and three variable fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
+or build the [static fonts](#build) and [variable fonts](#variable-fonts) from source.
 
 ## Technologies
 
 Both Beyond64K and avar2 are part of the [fifth edition of the Open Font Format](https://www.iso.org/standard/14496-22)
 (OFF5, ISO/IEC 14496-22:2026).
 
-- **Beyond64K** lets all five fonts address more than 65,535 glyphs using
+- **Beyond64K** lets all six fonts address more than 65,535 glyphs using
   24-bit glyph IDs.
-- **avar2** (`avar` version 2) lets [Variable Sans with CJK](#variable-sans)
-  use one weight slider while preserving the distinct weight curves of
-  Noto Sans and Noto Sans CJK.
+- **avar2** (`avar` version 2) lets [variable Serif and Sans with CJK](#variable-fonts)
+  use one weight slider while preserving the weight curves of the individual
+  source fonts.
 
 ## Static Regular
 
@@ -34,24 +34,26 @@ select regional variants.
 enabled Beyond64K by default. Try shaping U+749B and U+749C in Serif
 with Hong Kong Chinese localization.
 The two glyph IDs fall on either side of the 16-bit limit.
+For [Arabic joining and mark positioning](proofs/Arabic.png), set the language to `ar`.
 
 ```sh
 hb-shape NotoSerifBeyond64K-Regular.ttf -u 749B,749C --language=zh-hk --no-glyph-names
 # [65535=0+1000|65536=1+1000]
 
 hb-shape NotoSansBeyond64K-Regular.ttf 'தமிழ்' --no-glyph-names
-hb-shape NotoSerifBeyond64K-Regular.ttf 'السَّلَامُ' --no-glyph-names
+hb-shape NotoSerifBeyond64K-Regular.ttf 'السَّلَامُ' --language=ar --no-glyph-names
+hb-view NotoSansBeyond64K-Regular.ttf 'السَّلَامُ' --language=ar --draw -o arabic.png
 hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 ```
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.2.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.2.0)
+See the [0.3.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.3.0)
 for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools](https://github.com/fonttools/fonttools)
+You’ll need Python 3.11+, Bash, Git, [FontTools 4cd7511c2](https://github.com/fonttools/fonttools/commit/4cd7511c22f836a6a05a94ad8284f9f252f17539) or later
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.
@@ -74,26 +76,30 @@ export PATH="$HB_BIN:$PATH"
 To build a single font, run `./build.py --only sans`, `--only serif` or
 `--only sans-no-cjk`. Run `./verify.py` after building all three static fonts.
 
-## Variable Sans
+## Variable fonts
 
 One weight slider runs from Regular (400) to Bold (700) for Latin, Arabic,
-Tamil and other scripts, including CJK in the larger build. The remaining
-149 inputs stay at Regular. Each build covers the same code points as its static
+Tamil and other scripts. Both larger builds include variable CJK. Serif uses
+Noto Naskh Arabic. Each build covers the same code points as its static
 counterpart, with different glyph IDs.
 
 | Font | File size | Glyphs | Unicode code points | Variable inputs |
 | --- | ---: | ---: | ---: | ---: |
 | Sans with CJK | 55.6 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
+| Serif with CJK | 68.3 MiB | 105,557 | 59,688 | [29 of 40](NotoSerifBeyond64KVariable.lst) |
 | Sans without CJK | 21.1 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
 
-The CJK build needs `avar` version 2 support. Set `wght` and leave the
-hidden `CJKW` axis at its default.
+The remaining 11 Serif inputs and 149 Sans inputs stay at Regular.
+Both CJK builds require `avar` version 2. Set `wght` and leave the hidden
+axes at their defaults.
 
-Use [FontTools aec029434](https://github.com/fonttools/fonttools/commit/aec029434654acf5f797cc6e17c5771132294979)
-or later for the variable builds.
 Follow the [build instructions](#build) through `./fetch.sh`, then run
 
 ```sh
+./variable.py --serif
+./check_variable.py --serif
+hb-shape NotoSerifBeyond64KVariable.ttf 'السَّلَامُ' --language=ar --variations=wght=550
+
 ./variable.py --cjk
 ./check_variable.py --cjk
 hb-shape NotoSansBeyond64KVariableCJK.ttf '東京漢字骨' --language=ja --variations=wght=550
@@ -105,7 +111,7 @@ hb-shape NotoSansBeyond64KVariable.ttf 'தமிழ்' --variations=wght=550
 
 ## Verify and package
 
-After building all five fonts, run `./verify.py --all` to update the
+After building all six fonts, run `./verify.py --all` to update the
 [verification report](verified.json) with coverage, file sizes and SHA-256
 checksums. To run the same checks and stage the release files in `dist/`,
 use `./package.sh`.

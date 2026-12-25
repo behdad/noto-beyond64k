@@ -29,6 +29,18 @@ def samples(script):
                 )
 
 
+def check_weight_curves(merged, sources):
+    # Both coordinates are driven by wght. Allow one F2DOT14 unit for
+    # rounding the normalized coordinate and its avar 2 adjustment.
+    with TTFont(sources[0]) as sans, TTFont(sources[-1]) as cjk:
+        for weight in range(400, 701):
+            location = {"wght": weight}
+            actual = merged.normalizeLocation(location)
+            for tag, source in (("wght", sans), ("CJKW", cjk)):
+                expected = source.normalizeLocation(location)["wght"]
+                assert abs(actual.get(tag, 0) - expected) <= 1 / 16384, (tag, weight)
+
+
 def check(cjk):
     os.chdir(variable.build.ROOT)
     font = Path(variable.stem(cjk) + ".ttf")
@@ -50,6 +62,7 @@ def check(cjk):
         if cjk:
             assert axes[1].axisTag == "CJKW" and axes[1].flags & 1
             assert merged["avar"].majorVersion == 2
+            check_weight_curves(merged, sources)
         mappings = {cp: merged.getGlyphID(g) for cp, g in merged.getBestCmap().items()}
         sequences = verify.variation_sequences(merged)
     expected_map = {}

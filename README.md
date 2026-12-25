@@ -77,8 +77,8 @@ counterpart, with different glyph IDs.
 The CJK build needs `avar` version 2 support. Leave the hidden `CJKW` axis
 at its default. The font maps `wght` to each design’s weight curve.
 
-Use FontTools with [extended layout splitting](https://github.com/fonttools/fonttools/pull/4598)
-and [variable font merging](https://github.com/fonttools/fonttools/pull/4599).
+Use [FontTools aec029434](https://github.com/fonttools/fonttools/commit/aec029434654acf5f797cc6e17c5771132294979)
+or later for the variable builds.
 Follow the [build instructions](#build) through `./fetch.sh`, then run
 
 ```sh

@@ -4,6 +4,17 @@ Experimental Noto fonts for testing 24-bit glyph IDs in horizontal text.
 [Download the three Regular fonts and two variable Sans fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
 or build the [static fonts](#build) and [variable Sans](#variable-sans) from source.
 
+## Technologies
+
+Both Beyond64K and avar2 are part of the [fifth edition of the Open Font Format](https://www.iso.org/standard/14496-22)
+(OFF5, ISO/IEC 14496-22:2026).
+
+- **Beyond64K** lets all five fonts address more than 65,535 glyphs using
+  24-bit glyph IDs.
+- **avar2** (`avar` version 2) lets [Variable Sans with CJK](#variable-sans)
+  use one weight slider while preserving the distinct weight curves of
+  Noto Sans and Noto Sans CJK.
+
 ## Static Regular
 
 | Font | File size | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
@@ -75,8 +86,8 @@ counterpart, with different glyph IDs.
 | Sans with CJK | 55.6 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
 | Sans without CJK | 21.1 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
 
-The CJK build needs `avar` version 2 support. Leave the hidden `CJKW` axis
-at its default. The font maps `wght` to each design’s weight curve.
+The CJK build needs `avar` version 2 support. Set `wght` and leave the
+hidden `CJKW` axis at its default.
 
 Use [FontTools aec029434](https://github.com/fonttools/fonttools/commit/aec029434654acf5f797cc6e17c5771132294979)
 or later for the variable builds.

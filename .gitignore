@@ -10,6 +10,3 @@
 /*.tmp
 /dist/
 __pycache__/
-
-# Temporary FontTools checkout for the pending merger fixes
-/.fonttools/

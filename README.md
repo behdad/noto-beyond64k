@@ -35,20 +35,9 @@ The build uses Python 3, Git, FontTools from ~/fonttools/Lib and the
 utilities in ~/harfbuzz/build/util. Set FONTTOOLS to a different FontTools
 checkout or HB_BIN to another HarfBuzz utilities directory if needed.
 
-The build needs FontTools [#4596](https://github.com/fonttools/fonttools/pull/4596)
-and [#4597](https://github.com/fonttools/fonttools/pull/4597). Until both
-are upstream, use the following commands once in a fresh checkout. The
-build automatically prefers the resulting local `.fonttools` directory,
-unless FONTTOOLS is set.
-
-```sh
-git clone --no-checkout ~/fonttools .fonttools
-git -C .fonttools sparse-checkout set Lib Tests/merge
-git -C .fonttools checkout --detach 884f17e32ba2c21f2720048b681185d55549974a
-git -C .fonttools apply ../fonttools-merge.patch
-```
-
-Then run the build.
+Use the FontTools revision in [sources.txt](sources.txt) or a later version
+that includes [#4596](https://github.com/fonttools/fonttools/pull/4596)
+and [#4597](https://github.com/fonttools/fonttools/pull/4597).
 
 ```sh
 cd ~/noto-beyond64k
@@ -59,9 +48,9 @@ cd ~/noto-beyond64k
 ```
 
 The merger resolves default variation sequences against their source
-cmap and puts its synthetic locl
-lookup ahead of the input font's own lookups. The Noto build handles design
-preferences and requests extension lookups to reduce packing retries.
+cmap and puts its synthetic locl lookup ahead of the input font's own
+lookups. The Noto build handles design preferences and requests extension
+lookups to reduce packing retries.
 
 The build and checks run offline once the sources are present. See
 [sources.txt](sources.txt) for the revisions and [verified.json](verified.json)

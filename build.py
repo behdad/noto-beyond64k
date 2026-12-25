@@ -10,12 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-LOCAL_FT = ROOT / ".fonttools"
-FT = Path(
-    os.environ.get(
-        "FONTTOOLS", LOCAL_FT if LOCAL_FT.exists() else Path.home() / "fonttools"
-    )
-)
+FT = Path(os.environ.get("FONTTOOLS", Path.home() / "fonttools"))
 HB = Path(os.environ.get("HB_BIN", Path.home() / "harfbuzz/build/util"))
 sys.path.insert(0, str(FT / "Lib"))
 

@@ -6,11 +6,11 @@ or build the [static fonts](#build) and [variable Sans](#variable-sans) from sou
 
 ## Static Regular
 
-| Font | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
-| --- | ---: | ---: | ---: | ---: |
-| [Sans](proofs/Sans.png) | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
-| [Serif](proofs/Serif.png) | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
-| Sans without CJK | 113,248 | 27,446 | 6,735 | [176](NotoSansBeyond64KNoCJK-Regular.lst) |
+| Font | File size | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Sans](proofs/Sans.png) | 38.8 MiB | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
+| [Serif](proofs/Serif.png) | 41.5 MiB | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
+| Sans without CJK | 18.4 MiB | 113,248 | 27,446 | 6,735 | [176](NotoSansBeyond64KNoCJK-Regular.lst) |
 
 Both static Sans fonts use the same glyph IDs for their shared glyphs. Try Tamil
 in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
@@ -70,10 +70,10 @@ Tamil and other scripts, including CJK in the larger build. The remaining
 149 inputs stay at Regular. Each build covers the same code points as its static
 counterpart, with different glyph IDs.
 
-| Font | Glyphs | Unicode code points | Variable inputs |
-| --- | ---: | ---: | ---: |
-| Sans with CJK | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
-| Sans without CJK | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
+| Font | File size | Glyphs | Unicode code points | Variable inputs |
+| --- | ---: | ---: | ---: | ---: |
+| Sans with CJK | 55.6 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
+| Sans without CJK | 21.1 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
 
 The CJK build needs `avar` version 2 support. Leave the hidden `CJKW` axis
 at its default. The font maps `wght` to each design’s weight curve.

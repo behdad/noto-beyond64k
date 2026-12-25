@@ -3,6 +3,9 @@
 Three experimental Noto fonts for testing 24-bit glyph IDs in text shaping
 and rendering. All three are static Regular fonts for horizontal text.
 
+[Download the fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
+or [build them from source](#build).
+
 | Font | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
 | --- | ---: | ---: | ---: | ---: |
 | [Sans](proofs/Sans.png) | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
@@ -17,8 +20,8 @@ select regional variants.
 ## Try it
 
 [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
-enabled Beyond64K by default. After [building the fonts](#build), try
-shaping U+749B and U+749C in Serif with Hong Kong Chinese localization.
+enabled Beyond64K by default. Try shaping U+749B and U+749C in Serif
+with Hong Kong Chinese localization.
 The two glyph IDs fall on either side of the 16-bit limit.
 
 ```sh

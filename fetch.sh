@@ -20,6 +20,9 @@ fetch_fonts() {
 fetch_fonts upstream notofonts/notofonts.github.io \
     '/fonts/*/unhinted/ttf/*-Regular.ttf' '/fonts/LICENSE' '/README.md' \
     '/fonts/NotoSans*/unhinted/slim-variable-ttf/*.ttf' \
+    '/fonts/NotoSerif*/unhinted/slim-variable-ttf/*.ttf' \
+    '/fonts/NotoNaskhArabic/unhinted/slim-variable-ttf/*.ttf' \
+    '!/fonts/NotoSerifTest/unhinted/slim-variable-ttf/*.ttf' \
     '!/fonts/*/unhinted/slim-variable-ttf/*Italic*.ttf' \
     '/megamerge/README.md' '/megamerge/megamerge.py' '/state.json' '/fontrepos.json'
 fetch_fonts cjk notofonts/noto-cjk \

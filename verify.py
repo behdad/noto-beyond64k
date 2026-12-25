@@ -15,6 +15,9 @@ from fontTools.ttLib import TTFont
 SAMPLES = {
     "": ["office AV HÉllo", "Αθήνα", "Кириллица", "fífi", "12345 AÉΩ"],
     "Arabic": ["سلام", "السَّلَامُ", "فارسی", "۱۲۳", "عربي، تجريبي"],
+    "Hentaigana": ["𛀂𛀃𛀄", "𛁲゙𛂠゙𛂰゚"],
+    "NPHmong": ["𞄀𞄁𞄂"],
+    "Khojki": ["𑈀𑈁𑈂"],
     "Hebrew": ["שָׁלוֹם"],
     "Devanagari": ["भारत", "क्षि", "हिन्दी", "श्री"],
     "Tamil": ["தமிழ்", "பவர்", "கொம்பு"],
@@ -73,6 +76,8 @@ def shape(path, text, lang, *options):
 
 
 def sample_languages(script, text):
+    if script == "Hentaigana":
+        return ("ja",)
     if "骨" in text:
         return ("ja", "zh-cn", "zh-hk", "zh-tw", "ko")
     # Explicit language records from secondary inputs used to hide the
@@ -200,7 +205,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--all",
         action="store_true",
-        help="Also check variable Sans and write verified.json",
+        help="Also check variable fonts and write verified.json",
     )
     args = parser.parse_args()
     with ProcessPoolExecutor(max_workers=len(TARGETS)) as pool:
@@ -208,7 +213,7 @@ if __name__ == "__main__":
     if args.all:
         from check_variable import check
 
-        results.extend(check(cjk) for cjk in (True, False))
+        results.extend(check(target) for target in TARGETS)
     report = json.dumps(results, indent=2)
     print(report)
     if args.all:

@@ -46,18 +46,18 @@ keeps its fixed line spacing.
 To repeat the [first-page timings](../README.md#first-page-in-chromium),
 use Node.js with Playwright installed and point `CHROMIUM` at the patched
 executable. We used Chromium 162.0.8240.0 with `is_debug = false` and
-`is_component_build = false`. Pass one directory per release, each containing
-the two variable CJK WOFF2 files. The benchmark uses weight 400 throughout,
-independently of the interactive specimen’s starting weight of 600.
+`is_component_build = false`. Run the benchmark from the repository root
+with both WOFF2 files in `dist/`. It uses weight 400 throughout. The
+interactive specimen starts at weight 600.
 
 ```sh
 CHROMIUM="$HOME/chromium/src/out/BoringExpansionRelease/chrome" \
-  node demo/bench.cjs previous-release/ dist/
+  node demo/bench.cjs dist/
 ```
 
 The script opens a fresh page for each sample, reads the file into memory,
-then times font loading and the first canvas draw separately. It alternates
-releases, discards one warm-up per file and prints the median of seven runs.
+then times font loading and the first canvas draw separately. It discards
+one warm-up per file and prints the median of seven runs.
 
 ## GitHub Pages
 

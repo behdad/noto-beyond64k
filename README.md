@@ -59,10 +59,9 @@ In July 2026, ISO published the [fifth edition of the Open Font Format](https://
 with all four extensions. The rollout began in earnest when the standard became
 [free to download on September 28](https://lists.aau.at/pipermail/mpeg-otspec/2026-September/003558.html).
 On October 22, [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
-enabled Beyond64K and cubic outlines by default. In December,
-[Noto Beyond64K 0.7.0](https://github.com/behdad/noto-beyond64k/releases/tag/0.7.0)
-put all four features to work in variable Sans and Serif with CJK.
-Sans now fits 180,497 glyphs in a 14.7 MiB web font.
+enabled Beyond64K and cubic outlines by default. Today, all four features
+work together in Noto Sans and Noto Serif Beyond64K. Sans fits 180,497
+glyphs, including CJK, in a 14.7 MiB web font.
 
 ## Variable fonts
 
@@ -73,58 +72,37 @@ Set the text language to select regional variants.
 
 | Font | TTF | WOFF2 | Glyphs | Unicode code points | Variable inputs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Sans](proofs/Sans.png) | [36.7 MiB](https://github.com/behdad/noto-beyond64k/releases/download/0.7.1/NotoSansBeyond64K.ttf) | [14.7 MiB](https://github.com/behdad/noto-beyond64k/releases/download/0.7.1/NotoSansBeyond64K.woff2) | 180,497 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
-| [Serif](proofs/Serif.png) | [30.5 MiB](https://github.com/behdad/noto-beyond64k/releases/download/0.7.1/NotoSerifBeyond64K.ttf) | [15.0 MiB](https://github.com/behdad/noto-beyond64k/releases/download/0.7.1/NotoSerifBeyond64K.woff2) | 108,170 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
+| [Sans](proofs/Sans.png) | [36.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [14.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 180,497 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
+| [Serif](proofs/Serif.png) | [30.5 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [15.0 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 108,170 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
 
 The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
-Together, the fonts are **47.46 MiB smaller as TTF** and
-**14.48 MiB smaller as WOFF2** than in [0.6.0](https://github.com/behdad/noto-beyond64k/releases/tag/0.6.0).
-The [speed measurements](#speed) show the tradeoff between loading the
-font and drawing the text.
 
 ## Speed
 
-**Loading the font and drawing 1,000 different Han characters took
-21% less time in Sans and 37% less in Serif** in our optimized Chromium
-build. Both fonts load faster. Drawing a new ideograph takes longer
-because the renderer assembles its parts. The browser can reuse a glyph
-it has already drawn at the same size and weight.
-
 ### First page in Chromium
+
+With the WOFF2 file in memory, Chromium loaded the font and drew
+**1,000 distinct Han characters in 366 ms for Sans and 334 ms for Serif**.
+For each new `VARC` glyph, the renderer assembles its parts. The browser
+can reuse glyphs it has already drawn at the same size and weight.
 
 | Font | Load from memory | First draw | Total |
 | --- | ---: | ---: | ---: |
-| Sans 0.6.0 | 416 ms | 45 ms | 462 ms |
-| Sans 0.7.1 | 281 ms | 84 ms | 366 ms |
-| Serif 0.6.0 | 474 ms | 54 ms | 528 ms |
-| Serif 0.7.1 | 239 ms | 95 ms | 334 ms |
+| Sans | 281 ms | 84 ms | 366 ms |
+| Serif | 239 ms | 95 ms | 334 ms |
 
-The [benchmark](demo/README.md#browser-benchmark) starts with WOFF2 bytes
-in memory, excluding download time. It loads the font, draws U+4E00
-through U+51E7 on a canvas at 32 px and weight 400, then reads the pixels
-back. We used a release build of patched Chromium 162.0.8240.0 on a
-Ryzen 9 5900X running Linux. Each column is the median of seven runs, so
-the first two columns may not add up to the third. Reversing the order
-of the two releases gave the same percentages after rounding.
+The [benchmark](demo/README.md#browser-benchmark) excludes download time.
+It draws U+4E00 through U+51E7 on a canvas at 32 px and weight 400, then
+reads the pixels back. We used an optimized build of patched Chromium
+162.0.8240.0 on a Ryzen 9 5900X running Linux. Each column is the median
+of seven runs, so the first two columns may not add up to the third.
 
-### Download, decode and rasterization
-
-The measurements below compare 0.6.0 with 0.7.0, which introduced
-`VARC`. The new names in 0.7.1 leave the outlines, metrics, variations
-and layout unchanged.
+### Decoding and rasterization
 
 | Font | WOFF2 download | WOFF2 decode | Load one CJK glyph | Rasterize it at 32 px |
 | --- | ---: | ---: | ---: | ---: |
-| Sans 0.6.0 | 19.6 MiB | 200 ms | 0.72 µs | 5.78 µs |
-| Sans 0.7.0 | 14.7 MiB | 148 ms | 10.95 µs | 5.26 µs |
-| Serif 0.6.0 | 24.6 MiB | 240 ms | 1.10 µs | 7.79 µs |
-| Serif 0.7.0 | 15.0 MiB | 130 ms | 15.36 µs | 8.31 µs |
-
-At 100 Mbit/s, the smaller downloads alone save about **0.41 seconds
-for Sans** and **0.81 seconds for Serif**, assuming a steady transfer.
-Even with the bytes already in memory, the time saved decoding WOFF2
-covers the extra FreeType loading time for roughly 5,100 distinct CJK
-glyphs in Sans or 7,700 in Serif.
+| Sans | 14.7 MiB | 147 ms | 15.85 µs | 6.23 µs |
+| Serif | 15.0 MiB | 131 ms | 22.30 µs | 8.71 µs |
 
 On the same machine, decode times are medians of seven runs of
 [Google’s WOFF2 decoder](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/unwoff.cc).
@@ -134,18 +112,15 @@ unhinted. A glyph load includes assembling and interpolating its parts.
 
 ### Drawing every outline
 
-Time in milliseconds to draw every glyph in each merged TTF once at weight
-400, including the non-CJK glyphs and the reusable parts, without rasterizing.
-These are median CPU times for seven runs of
+We drew every glyph in each TTF once at weight 400, including the reusable
+parts, without rasterizing. These are median CPU times for seven runs of
 [`hb-draw-all`](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/bench.py)
 on one core.
 
 | Font | HarfBuzz 15.2.0 | FreeType 2.15.0 | Skrifa 0.50.0 |
 | --- | ---: | ---: | ---: |
-| Sans 0.6.0 | 94 | 154 | 145 |
-| Sans 0.7.0 | 698 | 1,176 | 1,019 |
-| Serif 0.6.0 | 104 | 167 | 157 |
-| Serif 0.7.0 | 886 | 1,612 | 1,346 |
+| Sans | 557 ms | 1,188 ms | 983 ms |
+| Serif | 701 ms | 1,611 ms | 1,287 ms |
 
 ## Script-specific line metrics
 
@@ -202,7 +177,7 @@ hb-subset NotoSerifBeyond64K.ttf --keep-everything --variations=wght=400 -o Seri
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.7.1 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.7.1)
+See the [compatibility notes](https://github.com/behdad/noto-beyond64k/releases/latest)
 for tested versions and known limitations.
 
 ## Build

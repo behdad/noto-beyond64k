@@ -45,7 +45,8 @@ keeps its fixed line spacing.
 
 To repeat the [first-page timings](../README.md#first-page-in-chromium),
 use Node.js with Playwright installed and point `CHROMIUM` at the patched
-executable. We used Chromium 162.0.8240.0 with `is_debug = false` and
+executable with the [Fontations changes](#rendering-libraries) below.
+We used Chromium 162.0.8240.0 with `is_debug = false` and
 `is_component_build = false`. Run the benchmark from the repository root
 with both WOFF2 files in `dist/`. It uses weight 400 throughout. The
 interactive specimen starts at weight 600.
@@ -58,6 +59,25 @@ CHROMIUM="$HOME/chromium/src/out/BoringExpansionRelease/chrome" \
 The script opens a fresh page for each sample, reads the file into memory,
 then times font loading and the first canvas draw separately. It discards
 one warm-up per file and prints the median of seven runs.
+
+### Rendering libraries
+
+Chromium uses Fontations for these fonts on Linux. We applied Fontations
+PRs #2597–#2602 to Chromium’s copies of `read-fonts` and `skrifa`, including
+the [`GVAR` optimization](https://github.com/googlefonts/fontations/pull/2601).
+
+The [native benchmarks](../README.md#drawing-every-outline) used optimized
+builds from December 26, 2026.
+
+| Library | Base commit | Changes included |
+| --- | --- | --- |
+| HarfBuzz | [6fd794a20](https://github.com/harfbuzz/harfbuzz/commit/6fd794a20a6be1055515747681fa5fe6d8659b94) | Includes [#7074](https://github.com/harfbuzz/harfbuzz/pull/7074) upstream |
+| FreeType | [7f8530a61](https://gitlab.freedesktop.org/freetype/freetype/-/commit/7f8530a61d4619cccd20009ad41bcd578703d71f) | MRs !497–!505, including [!500](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/500) and [!503](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/503) |
+| Fontations | [47dc906e3](https://github.com/googlefonts/fontations/commit/47dc906e3a90de658fb91de56c12771ee08fd72b) | PRs #2597–#2602, with [#2600](https://github.com/googlefonts/fontations/pull/2600) including #2598 |
+
+We linked `hb-draw-all` to these builds and used the same FreeType library
+for `ftbench`. The latter ran with `-b ac -c 1 -p -s 32 -f 2 -a 400` and
+the CJK glyph ranges `-i 112509-180496` for Sans and `-i 38614-106761` for Serif.
 
 ## GitHub Pages
 

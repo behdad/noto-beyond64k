@@ -79,34 +79,41 @@ The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
 
 ## Speed
 
+We tested [development builds](demo/README.md#rendering-libraries) on a
+Ryzen 9 5900X running Linux. Both Chromium and the standalone Skrifa test
+include [Fontations #2601](https://github.com/googlefonts/fontations/pull/2601)
+for faster `GVAR` deltas. The FreeType tests include
+[!500](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/500)
+and [!503](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/503),
+which speed up `GVAR` and reuse cached variation scalars across components.
+
 ### First page in Chromium
 
 With the WOFF2 file in memory, Chromium loaded the font and drew
-**1,000 distinct Han characters in 366 ms for Sans and 334 ms for Serif**.
+**1,000 distinct Han characters in 342 ms for Sans and 312 ms for Serif**.
 For each new `VARC` glyph, the renderer assembles its parts. The browser
 can reuse glyphs it has already drawn at the same size and weight.
 
 | Font | Load from memory | First draw | Total |
 | --- | ---: | ---: | ---: |
-| Sans | 281 ms | 84 ms | 366 ms |
-| Serif | 239 ms | 95 ms | 334 ms |
+| Sans | 272 ms | 71 ms | 342 ms |
+| Serif | 232 ms | 80 ms | 312 ms |
 
 The [benchmark](demo/README.md#browser-benchmark) excludes download time.
 It draws U+4E00 through U+51E7 on a canvas at 32 px and weight 400, then
-reads the pixels back. We used an optimized build of patched Chromium
-162.0.8240.0 on a Ryzen 9 5900X running Linux. Each column is the median
-of seven runs, so the first two columns may not add up to the third.
+reads the pixels back. Each column is the median of seven runs, so the
+first two columns may not add up to the third.
 
 ### Decoding and rasterization
 
 | Font | WOFF2 download | WOFF2 decode | Load one CJK glyph | Rasterize it at 32 px |
 | --- | ---: | ---: | ---: | ---: |
-| Sans | 14.7 MiB | 147 ms | 15.85 µs | 6.23 µs |
-| Serif | 15.0 MiB | 131 ms | 22.30 µs | 8.71 µs |
+| Sans | 14.7 MiB | 147 ms | 9.29 µs | 5.99 µs |
+| Serif | 15.0 MiB | 131 ms | 12.81 µs | 8.66 µs |
 
-On the same machine, decode times are medians of seven runs of
+Decode times are medians of seven runs of
 [Google’s WOFF2 decoder](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/unwoff.cc).
-The last two columns are separate FreeType 2.15.0 operations at weight 400.
+The last two columns are separate FreeType operations at weight 400.
 Each is the median of three `ftbench` runs over the CJK glyph range,
 unhinted. A glyph load includes assembling and interpolating its parts.
 
@@ -117,10 +124,10 @@ parts, without rasterizing. These are median CPU times for seven runs of
 [`hb-draw-all`](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/bench.py)
 on one core.
 
-| Font | HarfBuzz 15.2.0 | FreeType 2.15.0 | Skrifa 0.50.0 |
+| Font | HarfBuzz | FreeType | Skrifa |
 | --- | ---: | ---: | ---: |
-| Sans | 557 ms | 1,188 ms | 983 ms |
-| Serif | 701 ms | 1,611 ms | 1,287 ms |
+| Sans | 587 ms | 755 ms | 773 ms |
+| Serif | 744 ms | 970 ms | 963 ms |
 
 ## Script-specific line metrics
 

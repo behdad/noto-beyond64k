@@ -84,12 +84,34 @@ font and drawing the text.
 
 ## Speed
 
-**The fonts load faster from WOFF2, but drawing each new ideograph takes
-longer.** The browser can reuse a glyph it has already drawn. Changing the weight makes it draw the glyph again.
+**Loading the font and drawing 1,000 different Han characters took
+21% less time in Sans and 37% less in Serif** in our optimized Chromium
+build. Both fonts load faster. Drawing a new ideograph takes longer
+because the renderer assembles its parts. The browser can reuse a glyph
+it has already drawn at the same size and weight.
 
-These comparisons use the CJK variable fonts from 0.6.0 and 0.7.0, when
-we introduced `VARC`. The new names in 0.7.1 leave the outlines, metrics,
-variations and layout unchanged.
+### First page in Chromium
+
+| Font | Load from memory | First draw | Total |
+| --- | ---: | ---: | ---: |
+| Sans 0.6.0 | 416 ms | 45 ms | 462 ms |
+| Sans 0.7.1 | 281 ms | 84 ms | 366 ms |
+| Serif 0.6.0 | 474 ms | 54 ms | 528 ms |
+| Serif 0.7.1 | 239 ms | 95 ms | 334 ms |
+
+The [benchmark](demo/README.md#browser-benchmark) starts with WOFF2 bytes
+in memory, excluding download time. It loads the font, draws U+4E00
+through U+51E7 on a canvas at 32 px and weight 400, then reads the pixels
+back. We used a release build of patched Chromium 162.0.8240.0 on a
+Ryzen 9 5900X running Linux. Each column is the median of seven runs, so
+the first two columns may not add up to the third. Reversing the order
+of the two releases gave the same percentages after rounding.
+
+### Download, decode and rasterization
+
+The measurements below compare 0.6.0 with 0.7.0, which introduced
+`VARC`. The new names in 0.7.1 leave the outlines, metrics, variations
+and layout unchanged.
 
 | Font | WOFF2 download | WOFF2 decode | Load one CJK glyph | Rasterize it at 32 px |
 | --- | ---: | ---: | ---: | ---: |
@@ -104,31 +126,11 @@ Even with the bytes already in memory, the time saved decoding WOFF2
 covers the extra FreeType loading time for roughly 5,100 distinct CJK
 glyphs in Sans or 7,700 in Serif.
 
-These measurements use a Ryzen 9 5900X on Linux. Decode times are medians
-of seven runs of [Google’s WOFF2 decoder](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/unwoff.cc).
+On the same machine, decode times are medians of seven runs of
+[Google’s WOFF2 decoder](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/unwoff.cc).
 The last two columns are separate FreeType 2.15.0 operations at weight 400.
 Each is the median of three `ftbench` runs over the CJK glyph range,
 unhinted. A glyph load includes assembling and interpolating its parts.
-
-### First page in Chromium
-
-A page with 1,000 different Han characters puts the extra work up front.
-In our [browser test](demo/README.md#browser-benchmark), the new fonts
-were ready about a second sooner. Drawing all 1,000 characters took
-longer, so the total increased by 0.65 s in Sans and 0.20 s in Serif.
-
-| Font | Load from memory | First draw | Total |
-| --- | ---: | ---: | ---: |
-| Sans 0.6.0 | 2.33 s | 0.87 s | 3.10 s |
-| Sans 0.7.0 | 1.36 s | 2.33 s | 3.75 s |
-| Serif 0.6.0 | 2.40 s | 0.90 s | 3.34 s |
-| Serif 0.7.0 | 1.06 s | 2.37 s | 3.54 s |
-
-This was a **debug build of Chromium 162** on the same machine. The
-[benchmark](demo/bench.cjs) starts with WOFF2 bytes in memory and draws
-U+4E00 through U+51E7 on a canvas at 32 px and weight 400, then reads the
-pixels back. Each column is the median of seven runs. Network transfer
-time is excluded.
 
 ### Drawing every outline
 

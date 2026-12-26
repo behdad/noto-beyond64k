@@ -1,8 +1,13 @@
 # Noto Beyond64K
 
-Experimental Noto fonts for testing 24-bit glyph IDs in horizontal text.
-[Try the browser specimen](https://behdad.github.io/noto-beyond64k/),
-[download three Regular and three variable fonts](https://github.com/behdad/noto-beyond64k/releases/latest),
+**[Try Noto Beyond64K in your browser](https://behdad.github.io/noto-beyond64k/)**
+
+> [!WARNING]
+> Opening the specimen downloads **21.1 MiB** for variable Sans without CJK.
+> Each new font you select downloads another **18.4–68.3 MiB**.
+
+These experimental Noto fonts test 24-bit glyph IDs in horizontal text.
+[Download all six fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
 or build the [static fonts](#build) and [variable fonts](#variable-fonts) from source.
 
 ## Technologies

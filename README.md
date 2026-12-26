@@ -39,10 +39,12 @@ The fonts exercise features of the [fifth edition of the Open Font Format](https
 ## How we got here
 
 Behdad Esfahbod’s [2015 OpenType wishlist](https://behdad.org/doc/opentype-be)
-included cubic curves in TrueType outlines and smart components. In 2021,
-Rod Sheeter [outlined four proposals for the Boring Expansion](https://github.com/harfbuzz/boring-expansion-spec/blob/5ffd1b85390e23eb706d896b5e9de81345ba1d8d/README.md)
-to build compact, multiscript fonts from reusable parts. Dave Crossland,
-Esfahbod, Laurence Penney, Liam Quin and Sheeter [submitted them to ISO](https://github.com/harfbuzz/boring-expansion-spec/blob/main/iso_docs/WG03_otf-improvements.pdf)
+included cubic curves in TrueType outlines and smart components. Esfahbod
+proposed the [four Boring Expansion extensions](https://behdad.org/doc/boring-expansion-extensions-slides.pdf)
+so designers could build compact, multiscript fonts from reusable parts.
+Rod Sheeter [summarized Esfahbod’s proposals in 2021](https://github.com/harfbuzz/boring-expansion-spec/blob/5ffd1b85390e23eb706d896b5e9de81345ba1d8d/README.md).
+Dave Crossland, Esfahbod, Laurence Penney, Liam Quin and Sheeter
+[submitted the proposals to ISO](https://github.com/harfbuzz/boring-expansion-spec/blob/main/iso_docs/WG03_otf-improvements.pdf)
 in April 2023. At [ATypI Paris](https://behdad.org/doc/better-engineered-font-formats-2023-slides.pdf)
 that year, Esfahbod and Crossland showed a merged Noto Sans with over
 100,000 glyphs, even without CJK.

@@ -40,14 +40,13 @@ The fonts exercise features of the [fifth edition of the Open Font Format](https
 
 Behdad Esfahbod introduced the Boring Expansion in his 2021 talk
 [Better-Engineered Font Formats](https://behdad.org/doc/#better-engineered-font-formats).
-The first problem in his [handwritten slides](https://behdad.org/doc/better-engineered-font-formats-2022-slides.pdf#page=4)
+The first problem in his [handwritten slides](https://behdad.org/doc/?slide=4#better-engineered-font-formats)
 was `gid > 64k`. Two ideas behind his four proposals, cubic curves in
 TrueType outlines and smart components, go back to his
 [2015 OpenType wishlist](https://behdad.org/doc/opentype-be).
 
-Rod Sheeter [summarized Esfahbod’s proposals in 2021](https://github.com/harfbuzz/boring-expansion-spec/blob/5ffd1b85390e23eb706d896b5e9de81345ba1d8d/README.md).
-In 2022, Esfahbod [prototyped them in FontTools and HarfBuzz](https://behdad.org/doc/text2024/#heading-h.n8nlgi3jdmdc).
-Dave Crossland, Esfahbod, Laurence Penney, Liam Quin and Sheeter
+In 2022, Esfahbod [prototyped all four extensions in FontTools and HarfBuzz](https://behdad.org/doc/text2024/#heading-h.n8nlgi3jdmdc).
+Dave Crossland, Esfahbod, Laurence Penney, Liam Quin and Rod Sheeter
 [submitted the proposals to ISO](https://github.com/harfbuzz/boring-expansion-spec/blob/main/iso_docs/WG03_otf-improvements.pdf)
 in April 2023. At [ATypI Paris](https://behdad.org/doc/better-engineered-font-formats-2023-slides.pdf)
 that year, Esfahbod and Crossland showed a merged Noto Sans with over

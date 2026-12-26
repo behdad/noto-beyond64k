@@ -17,8 +17,13 @@ For release assets, pass `--tag TAG` to link to that release. Use
 the SHA-256 hashes before copying the fonts. The browser only requests the
 selected font, starting with variable Sans without CJK when available.
 
-Use a browser that supports Beyond64K and avar2. Drag **Weight** or choose
-**Play weight** to vary the visible `wght` axis from 400 to 700. Green samples
+For live text, use a custom Chromium build with the changes in
+[CL 9046265](https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1)
+and the Skia, PDFium and OTS patches it lists. We tested this build on
+Linux. Variable CJK also requires avar2.
+
+Drag **Weight** or choose **Play weight** to vary the visible `wght` axis
+from 400 to 700. Green samples
 exercise glyph IDs above 65,535. In Serif, the adjacent IDs 65,535 and 65,536
 come from different pairs in the two builds. Regular uses 璛璜 with `zh-HK`
 and variable uses 甙甚 with `ja`. Recheck those pairs if glyph order changes.

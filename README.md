@@ -3,6 +3,11 @@
 **[Try Noto Beyond64K in your browser](https://behdad.github.io/noto-beyond64k/)**
 
 > [!WARNING]
+> **Live text has only been verified in a custom Chromium build on Linux.**
+> It includes the changes in [Chromium CL 9046265](https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1)
+> and the Skia, PDFium and OTS patches listed there. The CL alone won’t build
+> with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
+>
 > Opening the specimen downloads **21.1 MiB** for variable Sans without CJK.
 > Each new font you select downloads another **18.4–68.3 MiB**.
 

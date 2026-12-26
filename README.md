@@ -107,17 +107,26 @@ for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools 5f55936eb](https://github.com/fonttools/fonttools/commit/5f55936eb63c025213512277d21fdd18486901bd)
+You’ll need Python 3.11+, Bash, Git, [FontTools](https://github.com/fonttools/fonttools)
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.
+
+The build uses [FontTools #4606](https://github.com/fonttools/fonttools/pull/4606)
+for variable CJK outlines and [#4604](https://github.com/fonttools/fonttools/pull/4604)
+for per-script line metrics. Until #4604 lands, combine the two revisions
+in a separate worktree.
 
 ```sh
 git clone https://github.com/behdad/noto-beyond64k.git
 cd noto-beyond64k
 
 # Adjust these paths to match your checkouts.
-export FONTTOOLS="$HOME/fonttools"
+export FONTTOOLS="$HOME/fonttools-beyond64k"
+git -C "$HOME/fonttools" fetch origin main pull/4604/head
+git -C "$HOME/fonttools" worktree add --detach "$FONTTOOLS" 55a6780bd
+git -C "$FONTTOOLS" merge --no-edit 3f4c96a03
+
 export HB_BIN="$HOME/harfbuzz/build/util"
 export PATH="$HB_BIN:$PATH"
 
@@ -127,7 +136,7 @@ export PATH="$HB_BIN:$PATH"
 ### Build variable fonts
 
 The CJK outlines come from the Japanese Noto CJK variable OTFs (CFF2).
-FontTools `cu2qu` fits the Regular and Bold outlines together. A curve
+FontTools `Cu2QuMultiPen` fits the Regular and Bold outlines together. A curve
 becomes quadratic only if a single quadratic fits at both weights within
 one font unit before rounding. The two weights share the same points and
 segment types, so the outlines interpolate throughout the weight range.

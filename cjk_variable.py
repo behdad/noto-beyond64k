@@ -2,10 +2,11 @@
 
 from pathlib import Path
 
-from fontTools.cu2qu import curves_to_quadratic
 from fontTools.misc.roundTools import otRound
+from fontTools.pens.cu2quPen import Cu2QuMultiPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
+from fontTools.pens.roundingPen import RoundingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import dropImpliedOnCurvePoints
@@ -26,34 +27,35 @@ def fit_pair(sets, name):
         gs[name].draw(rec)
         records.append(rec.value)
 
+    def rounded_ends(points):
+        return [tuple(map(otRound, pts[-1])) for pts in points]
+
     output = [TTGlyphPen(None) for _ in sets]
-    pens = [ReverseContourPen(p, outputImpliedClosingLine=True) for p in output]
+    # Round after fitting but before reversing the contours, so tiny
+    # differences in closing coordinates don't add a spurious line.
+    pen = Cu2QuMultiPen(
+        [
+            RoundingPen(ReverseContourPen(p, outputImpliedClosingLine=True))
+            for p in output
+        ],
+        max_err=1.0,
+        all_quadratic=False,
+    )
     for (op, a), (other, b) in zip(*records, strict=True):
         if op != other:
             raise ValueError(f"Incompatible CFF2 commands for {name}")
-        if op == "curveTo":
-            regular, bold = curves_to_quadratic(
-                [(x, *a), (y, *b)], [1.0, 1.0], all_quadratic=False
-            )
-            op = "curveTo" if len(regular) == 4 else "qCurveTo"
-            a, b = regular[1:], bold[1:]
-        if a:
-            # Fit before rounding. Reverse winding after rounding so a tiny
-            # difference in closing coordinates doesn't add a spurious line.
-            x, y = a[-1], b[-1]
-            a = [tuple(map(otRound, pt)) for pt in a]
-            b = [tuple(map(otRound, pt)) for pt in b]
-            end = a[-1], b[-1]
+        if op == "closePath":
+            # Some Serif contours need the closing line at just one weight.
+            if rounded_ends(start) != rounded_ends(end):
+                pen.lineTo(start)
+            pen.closePath()
+        else:
+            end = (a, b)
             if op == "moveTo":
                 start = end
-        elif op == "closePath" and start != end:
-            # Some Serif contours need the closing line at just one weight.
-            for pen, pt in zip(pens, start):
-                pen.lineTo(pt)
-        getattr(pens[0], op)(*a)
-        getattr(pens[1], op)(*b)
+            getattr(pen, op)(end)
 
-    glyphs = [pen.glyph() for pen in output]
+    glyphs = [p.glyph() for p in output]
     dropImpliedOnCurvePoints(*glyphs)
     return glyphs
 

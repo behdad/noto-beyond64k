@@ -40,12 +40,13 @@ The fonts exercise features of the [fifth edition of the Open Font Format](https
 
 Behdad Esfahbod introduced the Boring Expansion in his 2021 talk
 [Better-Engineered Font Formats](https://behdad.org/doc/#better-engineered-font-formats).
-The first problem in his [handwritten slides](https://behdad.org/doc/?slide=4#better-engineered-font-formats)
-was `gid > 64k`. Two ideas behind his four proposals, cubic curves in
-TrueType outlines and smart components, go back to his
-[2015 OpenType wishlist](https://behdad.org/doc/opentype-be).
+His [handwritten sketch](https://behdad.org/doc/?slide=4#better-engineered-font-formats)
+of `gid > 64k` tackled the 65,535-glyph limit (Beyond64K). He also proposed
+cubic curves in TrueType outlines, variable composites (`VARC`) and a way
+to map one slider to multiple axes (`avar` version 2). Cubic curves and
+the idea behind `VARC` date back to his [2015 OpenType wishlist](https://behdad.org/doc/opentype-be).
 
-In 2022, Esfahbod [prototyped all four extensions in FontTools and HarfBuzz](https://behdad.org/doc/text2024/#heading-h.n8nlgi3jdmdc).
+In 2022, Esfahbod [prototyped the four extensions in FontTools and HarfBuzz](https://behdad.org/doc/text2024/#heading-h.n8nlgi3jdmdc).
 Dave Crossland, Esfahbod, Laurence Penney, Liam Quin and Rod Sheeter
 [submitted the proposals to ISO](https://github.com/harfbuzz/boring-expansion-spec/blob/main/iso_docs/WG03_otf-improvements.pdf)
 in April 2023. At [ATypI Paris](https://behdad.org/doc/better-engineered-font-formats-2023-slides.pdf)
@@ -58,7 +59,7 @@ with all four extensions. The rollout began in earnest when the standard became
 On October 22, [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
 enabled Beyond64K and cubic outlines by default. In December,
 [Noto Beyond64K 0.7.0](https://github.com/behdad/noto-beyond64k/releases/tag/0.7.0)
-brought all four features together in both variable fonts with CJK.
+put all four features to work in variable Sans and Serif with CJK.
 Sans now fits 180,497 glyphs in a 14.7 MiB web font.
 
 ## Variable fonts

@@ -187,11 +187,16 @@ hb-view NotoSansBeyond64K.ttf 'السَّلَامُ' --language=ar --variations=
 hb-view NotoSansBeyond64K.ttf '東京都' --variations=wght=600 --draw -o tokyo.png
 ```
 
-For Regular, use the default weight of 400. HarfBuzz 15.2.0 can pin the
-visible weight with `hb-subset --keep-everything --variations=wght=400`,
-but the output still needs the hidden axes and `VARC`. In our tests all
-outlines matched. The space in Japanese text such as `骨 骨` changed from
-224 to 220 units in Sans and from 256 to 259 in Serif.
+For Regular, use the default weight of 400. To remove the visible slider,
+use `hb-subset` with [HarfBuzz #7081](https://github.com/harfbuzz/harfbuzz/pull/7081).
+Earlier builds can change the width of the space in Japanese text like
+`骨 骨`. With that fix, all 288,667 outlines and horizontal advances
+matched at 400. The output retains the hidden axes and `VARC` for CJK.
+
+```sh
+hb-subset NotoSansBeyond64K.ttf --keep-everything --variations=wght=400 -o Sans400.ttf
+hb-subset NotoSerifBeyond64K.ttf --keep-everything --variations=wght=400 -o Serif400.ttf
+```
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.

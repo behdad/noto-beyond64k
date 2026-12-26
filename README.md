@@ -13,7 +13,7 @@
 
 These experimental Noto fonts test 24-bit glyph IDs in horizontal text.
 [Download all six fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
-or build the [static fonts](#build) and [variable fonts](#variable-fonts) from source.
+or [build](#build) the [variable fonts](#variable-fonts) and [static fonts](#static-regular) from source.
 
 ## Technologies
 
@@ -25,6 +25,23 @@ Both Beyond64K and avar2 are part of the [fifth edition of the Open Font Format]
 - **avar2** (`avar` version 2) lets [variable Serif and Sans with CJK](#variable-fonts)
   use one weight slider while preserving the weight curves of the individual
   source fonts.
+
+## Variable fonts
+
+One weight slider runs from Regular (400) to Bold (700) for Latin, Arabic,
+Tamil and other scripts. Both larger builds include variable CJK. Serif uses
+Noto Naskh Arabic. Each build covers the same code points as its static
+counterpart, with different glyph IDs.
+
+| Font | File size | Glyphs | Unicode code points | Variable inputs |
+| --- | ---: | ---: | ---: | ---: |
+| Sans with CJK | 55.6 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
+| Serif with CJK | 68.3 MiB | 105,557 | 59,688 | [29 of 40](NotoSerifBeyond64KVariable.lst) |
+| Sans without CJK | 21.1 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
+
+The remaining 11 Serif inputs and 149 Sans inputs stay at Regular.
+Both CJK builds require `avar` version 2. Set `wght` and leave the hidden
+axes at their defaults.
 
 ## Static Regular
 
@@ -85,33 +102,10 @@ export FONTTOOLS="$HOME/fonttools"
 export HB_BIN="$HOME/harfbuzz/build/util"
 export PATH="$HB_BIN:$PATH"
 
-./fetch.sh       # Download the latest Noto sources
-./build.py       # Build the three static fonts
-./verify.py      # Check coverage, metrics, outlines and shaping
-./proof.sh       # Render the sample images
+./fetch.sh  # Download the latest Noto sources
 ```
 
-To build a single font, run `./build.py --only sans`, `--only serif` or
-`--only sans-no-cjk`. Run `./verify.py` after building all three static fonts.
-
-## Variable fonts
-
-One weight slider runs from Regular (400) to Bold (700) for Latin, Arabic,
-Tamil and other scripts. Both larger builds include variable CJK. Serif uses
-Noto Naskh Arabic. Each build covers the same code points as its static
-counterpart, with different glyph IDs.
-
-| Font | File size | Glyphs | Unicode code points | Variable inputs |
-| --- | ---: | ---: | ---: | ---: |
-| Sans with CJK | 55.6 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
-| Serif with CJK | 68.3 MiB | 105,557 | 59,688 | [29 of 40](NotoSerifBeyond64KVariable.lst) |
-| Sans without CJK | 21.1 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
-
-The remaining 11 Serif inputs and 149 Sans inputs stay at Regular.
-Both CJK builds require `avar` version 2. Set `wght` and leave the hidden
-axes at their defaults.
-
-Follow the [build instructions](#build) through `./fetch.sh`, then run
+### Build variable fonts
 
 ```sh
 ./variable.py --serif
@@ -126,6 +120,17 @@ hb-shape NotoSansBeyond64KVariableCJK.ttf '東京漢字骨' --language=ja --vari
 ./check_variable.py
 hb-shape NotoSansBeyond64KVariable.ttf 'தமிழ்' --variations=wght=550
 ```
+
+### Build static fonts
+
+```sh
+./build.py       # Build the three static fonts
+./verify.py      # Check coverage, metrics, outlines and shaping
+./proof.sh       # Render the sample images
+```
+
+To build a single font, run `./build.py --only sans`, `--only serif` or
+`--only sans-no-cjk`. Run `./verify.py` after building all three static fonts.
 
 ## Verify and package
 

@@ -7,7 +7,10 @@ from pathlib import Path
 
 import variable
 import verify
+import cjk_variable
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import flagCubic
 
 WEIGHTS = (400, 500, 550, 600, 700)
 
@@ -53,13 +56,63 @@ def check_weight_curves(merged, sources):
     assert matched == tags
 
 
+def check_cjk(merged, source, family, start, sample_gids):
+    """Check every advance, indexed delta and bearing, and sample the CFF2 ink."""
+    order = merged.getGlyphOrder()
+    glyf = merged["GLYF"]
+    variations = merged["GVAR"].variations
+    original = source["gvar"].variations
+    cubic = 0
+
+    def phantom(tuples):
+        if not tuples:
+            return [(0, 0)] * 4
+        (v,) = tuples
+        return [p or (0, 0) for p in v.coordinates[-4:]]
+
+    for i, old in enumerate(source.getGlyphOrder(), start):
+        name = order[i]
+        glyph = glyf[name]
+        advance, lsb = merged["HMTX"].metrics[name]
+        assert advance == source["hmtx"].metrics[old][0]
+        if glyph.numberOfContours:
+            assert glyph.numberOfContours > 0 and glyph.xMin == lsb
+            cubic += flagCubic in glyph.flags
+        assert phantom(variations[name]) == phantom(original[old]), old
+        if variations[name]:
+            (v,) = variations[name]
+            assert v.axes == {"CJKW": cjk_variable.SUPPORT}
+            assert len(v.coordinates) == len(getattr(glyph, "flags", ())) + 4
+    assert cubic > 0
+
+    def bounds(gs, name):
+        pen = BoundsPen(gs)
+        gs[name].draw(pen)
+        return pen.bounds
+
+    with TTFont(cjk_variable.source_path(family)) as cff:
+        assert verify.variation_sequences(cff) == verify.variation_sequences(source)
+        for weight in WEIGHTS:
+            location = {"wght": weight}
+            expected = cff.getGlyphSet(location=location)
+            actual = merged.getGlyphSet(location=location)
+            for gid in sample_gids:
+                a = bounds(expected, cff.getGlyphName(gid))
+                b = bounds(actual, order[start + gid])
+                # One unit for fitting, plus integer point and axis rounding.
+                assert a == b or (
+                    a and b and max(abs(x - y) for x, y in zip(a, b)) <= 2
+                ), (family, gid, weight, a, b)
+    return cubic
+
+
 def check(target):
     os.chdir(variable.build.ROOT)
     font = Path(variable.stem(target) + ".ttf")
     family, cjk = variable.build.TARGETS[target]
     original = Path(variable.build.stem(target) + ".lst").read_text().splitlines()
     sources = font.with_suffix(".lst").read_text().splitlines()
-    start = tests = variable_inputs = 0
+    start = tests = variable_inputs = cubic = 0
     with TTFont(font, checkChecksums=2) as merged:
         for tag in merged.reader.keys():
             merged.reader[tag]
@@ -89,17 +142,27 @@ def check(target):
     expected_sequences = {}
     for base, src in zip(original, sources, strict=True):
         script = Path(base).stem.removeprefix("Noto" + family).removesuffix("-Regular")
+        sample_gids = set()
         for text, lang, weight, features in samples(script):
-            opts = [f"--variations=wght={weight}", "--show-extents", *features]
+            opts = [f"--variations=wght={weight}", *features]
+            # Cubic control bounds can differ from those in the quadratic
+            # layout source. Compare the actual ink with CFF2 separately.
+            if script != "CJKjp":
+                opts.append("--show-extents")
             expected = verify.shape(src, text, lang, *opts)
             actual = verify.shape(font, text, lang, *opts)
             assert expected and all(item["g"] for item in expected), (src, text)
             for item in expected:
+                if script == "CJKjp":
+                    sample_gids.add(item["g"])
                 item["g"] += start
             if actual != expected:
                 raise ValueError((src, weight, lang, text, features, expected, actual))
             tests += 1
         with TTFont(src) as f:
+            if script == "CJKjp":
+                with TTFont(font) as output:
+                    cubic = check_cjk(output, f, family, start, sample_gids)
             variable_inputs += "fvar" in f
             for cp, name in f.getBestCmap().items():
                 expected_map.setdefault(cp, start + f.getGlyphID(name))
@@ -107,6 +170,7 @@ def check(target):
                 expected_sequences.setdefault(key, gid)
             start += f["maxp"].numGlyphs
     assert start == count
+    assert bool(cubic) == cjk
     assert mappings == expected_map
     assert sequences == expected_sequences
     # Check actual outline or metric changes above the 16-bit boundary.
@@ -125,6 +189,7 @@ def check(target):
         inputs=len(sources),
         variable_inputs=variable_inputs,
         glyphs=count,
+        cjk_glyphs_with_cubics=cubic,
         codepoints=len(mappings),
         mapped_above_65535=sum(gid > 65535 for gid in mappings.values()),
         variation_sequences=len(sequences),

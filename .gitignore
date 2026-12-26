@@ -1,6 +1,7 @@
 # Sparse upstream checkouts
 /upstream/
 /cjk/
+/varclaudia/
 /emoji/
 
 # Intermediate Regular instances, build logs and generated release assets

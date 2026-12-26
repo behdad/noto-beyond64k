@@ -16,6 +16,7 @@ HB = Path(os.environ.get("HB_BIN", Path.home() / "harfbuzz/build/util"))
 sys.path.insert(0, str(FT / "Lib"))
 
 import fontTools
+import varclaudia
 from fontTools.merge import Merger, Options
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.reverseContourPen import ReverseContourPen
@@ -170,6 +171,7 @@ def prepare():
                 git(repo, "rev-parse", "HEAD"),
                 file=out,
             )
+        print(f"{varclaudia.URL}/tag/{varclaudia.RELEASE}", file=out)
         print("FontTools", fontTools.__version__, file=out)
         if (FT / ".git").exists():
             revision = git(FT, "rev-parse", "HEAD")

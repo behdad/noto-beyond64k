@@ -2,6 +2,8 @@
 """Verify each rebuilt font using the input manifest, FontTools and HarfBuzz."""
 
 import argparse
+from bisect import bisect_right
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 import json
@@ -10,7 +12,9 @@ from pathlib import Path
 import subprocess
 
 from build import ROOT, TARGETS, family_name, stem, tool
+from fontTools import unicodedata
 from fontTools.ttLib import TTFont
+from weight_axes import CJK_AXIS
 
 SAMPLES = {
     "": ["office AV HÉllo", "Αθήνα", "Кириллица", "fífi", "12345 AÉΩ"],
@@ -120,20 +124,75 @@ def variation_sequences(font, start=0):
 
 
 def check_line_metrics(merged, sources):
-    """Use the first input for line spacing and all inputs for clipping."""
+    """Check global line spacing, clipping limits and per-script extents."""
     with TTFont(sources[0], lazy=True) as base:
         for field in ("ascent", "descent", "lineGap"):
             assert getattr(merged["HHEA"], field) == getattr(base["hhea"], field), field
         for field in ("sTypoAscender", "sTypoDescender", "sTypoLineGap"):
             assert getattr(merged["OS/2"], field) == getattr(base["OS/2"], field), field
 
+    # Find the source of each mapped glyph independently of the build, by
+    # looking up its final glyph ID in the concatenated glyph ranges.
+    ends = []
+    extents = []
+    coverage = defaultdict(Counter)
+    cjk = None
     ascent = descent = 0
-    for path in sources:
+    for index, path in enumerate(sources):
         with TTFont(path, lazy=True) as source:
-            ascent = max(ascent, source["OS/2"].usWinAscent)
-            descent = max(descent, source["OS/2"].usWinDescent)
+            os2, hhea = source["OS/2"], source["hhea"]
+            ascent = max(ascent, os2.usWinAscent)
+            descent = max(descent, os2.usWinDescent)
+            ends.append((ends[-1] if ends else 0) + source["maxp"].numGlyphs)
+            if os2.fsSelection & (1 << 7):
+                assert os2.sTypoLineGap == 0, path
+                extents.append((os2.sTypoAscender, os2.sTypoDescender))
+            else:
+                assert hhea.lineGap == 0, path
+                extents.append((hhea.ascent, hhea.descent))
+            if "CJKjp" in path:
+                cjk = source["BASE"].table
+            if "MATH" in source:
+                coverage["math"][index] = 1
     assert merged["OS/2"].usWinAscent == ascent
     assert merged["OS/2"].usWinDescent == descent
+
+    for cp, glyph in merged.getBestCmap().items():
+        index = bisect_right(ends, merged.getGlyphID(glyph))
+        for tag in unicodedata.ot_tags_from_script(unicodedata.script(chr(cp))):
+            if tag != "DFLT":
+                coverage[tag][index] += 1
+    base = merged["BASE"].table
+    axis = base.HorizAxis
+    records = axis.BaseScriptList.BaseScriptRecord
+    scripts = {r.BaseScriptTag: r.BaseScript for r in records}
+    expected = set(coverage)
+    if cjk:
+        assert base.VertAxis == cjk.VertAxis
+        assert axis.BaseTagList == cjk.HorizAxis.BaseTagList
+        for record in cjk.HorizAxis.BaseScriptList.BaseScriptRecord:
+            tag = record.BaseScriptTag
+            expected.add(tag)
+            assert scripts[tag].BaseValues == record.BaseScript.BaseValues, tag
+        if "fvar" in merged:
+            regions = base.VarStore.VarRegionList
+            assert regions.RegionAxisCount == len(merged["fvar"].axes)
+            assert base.VarStore.VarData == cjk.VarStore.VarData
+            tags = list(merged["fvar"].getAxes())
+            original = cjk.VarStore.VarRegionList.Region
+            for region, ref in zip(regions.Region, original, strict=True):
+                for tag, axis in zip(tags, region.VarRegionAxis, strict=True):
+                    if tag == CJK_AXIS:
+                        assert axis == ref.VarRegionAxis[0]
+                    else:
+                        assert axis.StartCoord == axis.PeakCoord == axis.EndCoord == 0
+    assert [r.BaseScriptTag for r in records] == sorted(expected)
+    for tag in coverage:
+        counts = coverage[tag]
+        primary = max(counts, key=lambda i: (counts[i], -i))
+        limits = scripts[tag].DefaultMinMax
+        actual = limits.MaxCoord.Coordinate, limits.MinCoord.Coordinate
+        assert actual == extents[primary], (tag, sources[primary], actual)
 
 
 def verify(target):

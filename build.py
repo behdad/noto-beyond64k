@@ -28,7 +28,7 @@ TARGETS = {
     "serif": ("Serif", True),
     "sans-no-cjk": ("Sans", False),
 }
-DROP = ["vhea", "vmtx", "VHEA", "VMTX", "BASE", "MATH", "STAT", "meta"]
+DROP = ["vhea", "vmtx", "VHEA", "VMTX", "MATH", "STAT", "meta"]
 
 
 def git(repo, *args):
@@ -156,7 +156,7 @@ class NotoMerger(Merger):
     """Retain all glyphs but keep secondary designs from taking over a script."""
 
     def __init__(self):
-        super().__init__(Options(drop_tables=DROP))
+        super().__init__(Options(drop_tables=DROP, script_metrics=True))
         self.copyrights = {}
         self.index = 0
 

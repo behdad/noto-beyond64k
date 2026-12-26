@@ -22,7 +22,7 @@ or [build](#build) the [variable fonts](#variable-fonts) and [static fonts](#sta
 ## Technologies
 
 The fonts exercise features of the [fifth edition of the Open Font Format](https://www.iso.org/standard/14496-22)
-(OFF5, ISO/IEC 14496-22:2026).
+(ISO/IEC 14496-22:2026).
 
 - **Beyond64K** lets all six fonts address more than 65,535 glyphs using
   24-bit glyph IDs.
@@ -52,8 +52,8 @@ in April 2023. At [ATypI Paris](https://behdad.org/doc/better-engineered-font-fo
 that year, Esfahbod and Crossland showed a merged Noto Sans with over
 100,000 glyphs, even without CJK.
 
-ISO published all four features in [OFF5](https://www.iso.org/standard/14496-22)
-in July 2026. The rollout began in earnest when the standard became
+In July 2026, ISO published the [fifth edition of the Open Font Format](https://www.iso.org/standard/14496-22)
+with all four extensions. The rollout began in earnest when the standard became
 [free to download on September 28](https://lists.aau.at/pipermail/mpeg-otspec/2026-September/003558.html).
 On October 22, [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
 enabled Beyond64K and cubic outlines by default. In December,

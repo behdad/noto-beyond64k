@@ -62,7 +62,8 @@ canvas at 32 px and weight 400, and reading the pixels back. We then
 clear the canvas, time an immediate redraw separately and check that
 its pixels match. We alternate the order, discard one warm-up per file
 and compare medians of 15 runs. The total is the median of the combined
-times.
+times. We repeated the test with the directory order reversed. The total
+savings changed by less than half a percentage point in both families.
 
 ### Comparison fonts
 
@@ -91,7 +92,7 @@ To reproduce them, work in a separate copy of the build directory.
 
 We mapped the glyph IDs back to the same source glyphs and checked every
 Unicode mapping and variation sequence. All 458 shaping samples matched.
-In each family, 991 of the 1,000 benchmark characters use `VARC`.
+Of the 1,000 benchmark characters, 995 in Sans and 991 in Serif use `VARC`.
 
 ### Outline benchmark
 
@@ -131,8 +132,8 @@ These counts cover the entire draw loop, including work outside Skrifa.
 
 | Font | Instructions ↓ | Change ↓ | Division operations ↓ | Change ↓ |
 | --- | ---: | ---: | ---: | ---: |
-| Serif | 5.96 billion → 4.61 billion | −23% | 12.17 million → 0.28 million | −98% |
-| Sans | 4.62 billion → 3.58 billion | −22% | 9.70 million → 0.23 million | −98% |
+| Serif | 5.75 billion → 4.54 billion | −21% | 11.22 million → 0.25 million | −98% |
+| Sans | 4.64 billion → 3.66 billion | −21% | 9.48 million → 0.23 million | −98% |
 
 ### Rendering libraries
 
@@ -146,11 +147,17 @@ builds from December 26, 2026.
 | Library | Base commit | Changes included |
 | --- | --- | --- |
 | HarfBuzz | [6fd794a20](https://github.com/harfbuzz/harfbuzz/commit/6fd794a20a6be1055515747681fa5fe6d8659b94) | Includes [#7074](https://github.com/harfbuzz/harfbuzz/pull/7074) upstream |
-| FreeType | [7f8530a61](https://gitlab.freedesktop.org/freetype/freetype/-/commit/7f8530a61d4619cccd20009ad41bcd578703d71f) | MRs !497–!505, including [!500](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/500) and [!503](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/503) |
+| FreeType | [7f8530a61](https://gitlab.freedesktop.org/freetype/freetype/-/commit/7f8530a61d4619cccd20009ad41bcd578703d71f) | MRs !497–!511, including [!510](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/510) for loading VARC components |
 | Fontations | [47dc906e3](https://github.com/googlefonts/fontations/commit/47dc906e3a90de658fb91de56c12771ee08fd72b) | PRs #2597–#2602 and [#2604](https://github.com/googlefonts/fontations/pull/2604), with [#2600](https://github.com/googlefonts/fontations/pull/2600) including #2598 |
 
 Build HarfBuzz with both the FreeType and Fontations backends enabled.
 Check that `hb-shape --list-font-funcs` lists `ot`, `ft` and `fontations`.
+
+### README charts
+
+After updating the timing and file size tables in [README.md](../README.md),
+run `python3 demo/charts.py` to regenerate the light and dark SVGs in
+`proofs/`. The charts read the table values directly.
 
 ## GitHub Pages
 

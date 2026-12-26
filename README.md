@@ -58,8 +58,8 @@ select regional variants.
 
 ## Script-specific line metrics
 
-The default line spacing comes from Noto Sans or Noto Serif. Builds from
-source also store each script’s ascender and descender in the horizontal
+The default line spacing comes from Noto Sans or Noto Serif. All six fonts
+store each script’s ascender and descender in the horizontal
 [`BASE` table](https://learn.microsoft.com/en-us/typography/opentype/spec/base).
 For example, Sans uses 1069/−293 for Latin, 1374/−738 for Arabic and
 1669/−1340 for Duployan, in units of 1/1000 em.
@@ -92,12 +92,12 @@ hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.3.1 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.3.1)
+See the [0.4.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.4.0)
 for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools with script metrics](https://github.com/fonttools/fonttools/pull/4604)
+You’ll need Python 3.11+, Bash, Git, [FontTools 5f55936eb](https://github.com/fonttools/fonttools/commit/5f55936eb63c025213512277d21fdd18486901bd)
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.

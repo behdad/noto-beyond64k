@@ -14,6 +14,7 @@ import subprocess
 from build import ROOT, TARGETS, family_name, stem, tool
 from fontTools import unicodedata
 from fontTools.ttLib import TTFont
+from weight_axes import CJK_AXIS
 
 SAMPLES = {
     "": ["office AV HÉllo", "Αθήνα", "Кириллица", "fífi", "12345 AÉΩ"],
@@ -123,7 +124,7 @@ def variation_sequences(font, start=0):
 
 
 def check_line_metrics(merged, sources):
-    """Use the first input for line spacing and all inputs for clipping."""
+    """Check global line spacing, clipping limits and per-script extents."""
     with TTFont(sources[0], lazy=True) as base:
         for field in ("ascent", "descent", "lineGap"):
             assert getattr(merged["HHEA"], field) == getattr(base["hhea"], field), field
@@ -135,6 +136,7 @@ def check_line_metrics(merged, sources):
     ends = []
     extents = []
     coverage = defaultdict(Counter)
+    cjk = None
     ascent = descent = 0
     for index, path in enumerate(sources):
         with TTFont(path, lazy=True) as source:
@@ -148,6 +150,8 @@ def check_line_metrics(merged, sources):
             else:
                 assert hhea.lineGap == 0, path
                 extents.append((hhea.ascent, hhea.descent))
+            if "CJKjp" in path:
+                cjk = source["BASE"].table
             if "MATH" in source:
                 coverage["math"][index] = 1
     assert merged["OS/2"].usWinAscent == ascent
@@ -158,15 +162,35 @@ def check_line_metrics(merged, sources):
         for tag in unicodedata.ot_tags_from_script(unicodedata.script(chr(cp))):
             if tag != "DFLT":
                 coverage[tag][index] += 1
-    axis = merged["BASE"].table.HorizAxis
-    assert axis.BaseTagList is None
+    base = merged["BASE"].table
+    axis = base.HorizAxis
     records = axis.BaseScriptList.BaseScriptRecord
-    assert [r.BaseScriptTag for r in records] == sorted(coverage)
-    for record in records:
-        tag = record.BaseScriptTag
+    scripts = {r.BaseScriptTag: r.BaseScript for r in records}
+    expected = set(coverage)
+    if cjk:
+        assert base.VertAxis == cjk.VertAxis
+        assert axis.BaseTagList == cjk.HorizAxis.BaseTagList
+        for record in cjk.HorizAxis.BaseScriptList.BaseScriptRecord:
+            tag = record.BaseScriptTag
+            expected.add(tag)
+            assert scripts[tag].BaseValues == record.BaseScript.BaseValues, tag
+        if "fvar" in merged:
+            regions = base.VarStore.VarRegionList
+            assert regions.RegionAxisCount == len(merged["fvar"].axes)
+            assert base.VarStore.VarData == cjk.VarStore.VarData
+            tags = list(merged["fvar"].getAxes())
+            original = cjk.VarStore.VarRegionList.Region
+            for region, ref in zip(regions.Region, original, strict=True):
+                for tag, axis in zip(tags, region.VarRegionAxis, strict=True):
+                    if tag == CJK_AXIS:
+                        assert axis == ref.VarRegionAxis[0]
+                    else:
+                        assert axis.StartCoord == axis.PeakCoord == axis.EndCoord == 0
+    assert [r.BaseScriptTag for r in records] == sorted(expected)
+    for tag in coverage:
         counts = coverage[tag]
         primary = max(counts, key=lambda i: (counts[i], -i))
-        limits = record.BaseScript.DefaultMinMax
+        limits = scripts[tag].DefaultMinMax
         actual = limits.MaxCoord.Coordinate, limits.MinCoord.Coordinate
         assert actual == extents[primary], (tag, sources[primary], actual)
 

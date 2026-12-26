@@ -17,7 +17,7 @@ def project(f, tag, axes):
         for variations in gvar.variations.values():
             for v in variations:
                 v.axes = {tag: v.axes["wght"]}
-    for table in ("GDEF", "HVAR"):
+    for table in ("GDEF", "HVAR", "BASE"):
         if table not in f or getattr(f[table].table, "VarStore", None) is None:
             continue
         regions = f[table].table.VarStore.VarRegionList

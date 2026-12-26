@@ -22,15 +22,13 @@ from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables.otBase import OverflowErrorRecord
 
-import script_metrics
-
 # Both Sans builds share the same glyph order up to the CJK glyphs.
 TARGETS = {
     "sans": ("Sans", True),
     "serif": ("Serif", True),
     "sans-no-cjk": ("Sans", False),
 }
-DROP = ["vhea", "vmtx", "VHEA", "VMTX", "BASE", "MATH", "STAT", "meta"]
+DROP = ["vhea", "vmtx", "VHEA", "VMTX", "MATH", "STAT", "meta"]
 
 
 def git(repo, *args):
@@ -158,15 +156,13 @@ class NotoMerger(Merger):
     """Retain all glyphs but keep secondary designs from taking over a script."""
 
     def __init__(self):
-        super().__init__(Options(drop_tables=DROP))
+        super().__init__(Options(drop_tables=DROP, script_metrics=True))
         self.copyrights = {}
-        self.script_metrics = {}
         self.index = 0
 
     def _preMerge(self, font):
         family = Path(font._merger__fontfile).stem.removesuffix("-Regular")
         self.copyrights[font["name"].getDebugName(0)] = None
-        script_metrics.collect(self.script_metrics, font, self.cmap)
         # e.g. Mono, Display and CJK also claim Latin, Greek and Cyrillic.
         if self.index:
             for tag in ("GSUB", "GPOS"):
@@ -222,8 +218,6 @@ def save(merger, font, name, family, input_count):
         raise ValueError(
             "Expected Beyond64K output. Check the inputs and FontTools revision."
         )
-
-    font["BASE"] = script_metrics.build(merger.script_metrics)
 
     # Avoid many expensive retries in FontTools' pure Python offset packer.
     # Its overflow helper promotes every lookup from the indicated one on.

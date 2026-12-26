@@ -56,8 +56,17 @@ in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
 high glyph IDs. CJK defaults to Japanese forms. Set the language to
 select regional variants.
 
-The builds use the line spacing of Noto Sans or Noto Serif. For scripts with
-tall glyphs or stacked marks, allow extra space between lines.
+## Script-specific line metrics
+
+The default line spacing comes from Noto Sans or Noto Serif. Builds from
+source also store each script’s ascender and descender in the horizontal
+[`BASE` table](https://learn.microsoft.com/en-us/typography/opentype/spec/base).
+For example, Sans uses 1069/−293 for Latin, 1374/−738 for Arabic and
+1669/−1340 for Duployan, in units of 1/1000 em.
+
+Call [`hb_ot_layout_get_font_extents2`](https://harfbuzz.github.io/harfbuzz-hb-ot-layout.html#hb-ot-layout-get-font-extents2)
+with the script of each text run to read these values. Applications that
+use font-wide metrics may need extra line spacing for tall scripts.
 
 ## Try it
 
@@ -88,7 +97,7 @@ for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools b056f752f](https://github.com/fonttools/fonttools/commit/b056f752f4d34f2b91e599cef66c6f522971be9b) or later
+You’ll need Python 3.11+, Bash, Git, [FontTools with script metrics](https://github.com/fonttools/fonttools/pull/4604)
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.

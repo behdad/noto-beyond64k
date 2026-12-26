@@ -31,7 +31,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(gh release view --json tagName --jq .tagName)
-          gh release download "$tag" --dir dist -p '*.ttf' -p verified.json -p OFL.txt
+          gh release download "$tag" --dir dist -p '*.woff2' -p WOFF2-SHA256SUMS -p verified.json -p OFL.txt
           python3 demo/build.py dist --tag "$tag"
       - uses: actions/upload-pages-artifact@v5
         with:

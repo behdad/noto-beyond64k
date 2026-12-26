@@ -8,11 +8,11 @@
 > and the Skia, PDFium and OTS patches listed there. The CL alone won’t build
 > with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
 >
-> Opening the specimen downloads **21.1 MiB** for variable Sans without CJK.
-> Each new font you select downloads another **18.4–68.3 MiB**.
+> Opening the specimen downloads **6.0 MiB** of WOFF2 for variable Sans without CJK.
+> Each new font you select downloads another **5.3–26.7 MiB**.
 
 These experimental Noto fonts test 24-bit glyph IDs in horizontal text.
-[Download all six fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
+[Download all six fonts as TTF or WOFF2](https://github.com/behdad/noto-beyond64k/releases/latest)
 or [build](#build) the [variable fonts](#variable-fonts) and [static fonts](#static-regular) from source.
 
 ## Technologies
@@ -33,11 +33,11 @@ Tamil and other scripts. Both larger builds include variable CJK. Serif uses
 Noto Naskh Arabic. Each build covers the same code points as its static
 counterpart, with different glyph IDs.
 
-| Font | File size | Glyphs | Unicode code points | Variable inputs |
-| --- | ---: | ---: | ---: | ---: |
-| Sans with CJK | 55.6 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
-| Serif with CJK | 68.3 MiB | 105,557 | 59,688 | [29 of 40](NotoSerifBeyond64KVariable.lst) |
-| Sans without CJK | 21.1 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
+| Font | TTF | WOFF2 | Glyphs | Unicode code points | Variable inputs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sans with CJK | 55.6 MiB | 20.8 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
+| Serif with CJK | 68.3 MiB | 26.7 MiB | 105,557 | 59,688 | [29 of 40](NotoSerifBeyond64KVariable.lst) |
+| Sans without CJK | 21.1 MiB | 6.0 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
 
 The remaining 11 Serif inputs and 149 Sans inputs stay at Regular.
 Both CJK builds require `avar` version 2. Set `wght` and leave the hidden
@@ -45,11 +45,11 @@ axes at their defaults.
 
 ## Static Regular
 
-| Font | File size | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| [Sans](proofs/Sans.png) | 38.8 MiB | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
-| [Serif](proofs/Serif.png) | 41.5 MiB | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
-| Sans without CJK | 18.4 MiB | 113,248 | 27,446 | 6,735 | [176](NotoSansBeyond64KNoCJK-Regular.lst) |
+| Font | TTF | WOFF2 | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Sans](proofs/Sans.png) | 38.8 MiB | 14.0 MiB | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
+| [Serif](proofs/Serif.png) | 41.5 MiB | 15.6 MiB | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
+| Sans without CJK | 18.4 MiB | 5.3 MiB | 113,248 | 27,446 | 6,735 | [176](NotoSansBeyond64KNoCJK-Regular.lst) |
 
 Both static Sans fonts use the same glyph IDs for their shared glyphs. Try Tamil
 in either Sans font or Arabic in Serif (Noto Naskh Arabic) to exercise
@@ -153,7 +153,12 @@ To build a single font, run `./build.py --only sans`, `--only serif` or
 After building all six fonts, run `./verify.py --all` to update the
 [verification report](verified.json) with coverage, file sizes and SHA-256
 checksums. To run the same checks and stage the release files in `dist/`,
-use `./package.sh`.
+install the Python `brotli` package and run `./package.sh`. This also builds
+WOFF2 files and checks every decoded table against its TTF. To repeat only
+the WOFF2 step, run `./webfonts.py` on the staged files.
+
+For downloaded files, run `sha256sum -c SHA256SUMS` for the six TTFs or
+`sha256sum -c WOFF2-SHA256SUMS` for the six web fonts.
 
 ## Licenses
 

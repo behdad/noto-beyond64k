@@ -1,21 +1,24 @@
 # Browser specimen
 
-From the repository root, use Python 3.11 or later to stage the page. The
-only inputs are the TTFs, `verified.json` and `OFL.txt` from a single build.
+For a local preview, use Python 3.11 or later from the repository root.
+The release build uses WOFF2. You can also preview the uncompressed fonts
+immediately after verification.
 
 ```sh
-# After running ./verify.py --all
-python3 demo/build.py
-
-# Or use the files staged by ./package.sh
+# Preview WOFF2 after running ./package.sh
 python3 demo/build.py dist
+
+# Preview TTF after running ./verify.py --all
+python3 demo/build.py
 ```
 
 Open `_site/index.html` directly or serve `_site/` as a static directory.
 For release assets, pass `--tag TAG` to link to that release. Use
 `--output DIR` to choose a different output directory. The builder checks
-the SHA-256 hashes before copying the fonts. The browser only requests the
-selected font, starting with variable Sans without CJK when available.
+the SHA-256 hashes before copying the fonts. It reads `verified.json` and
+`OFL.txt` from the source directory. If `WOFF2-SHA256SUMS` is present, all
+the listed fonts must be available as WOFF2. The browser requests only
+the selected font, starting with variable Sans without CJK when available.
 
 For live text, use a custom Chromium build with the changes in
 [CL 9046265](https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1)
@@ -43,9 +46,9 @@ keeps its fixed line spacing.
 [Try the live specimen](https://behdad.github.io/noto-beyond64k/). The
 [Pages workflow](../.github/workflows/pages.yml) builds from the latest
 stable release when a release is published or the specimen changes on
-`main`. You can also run it manually from Actions. It downloads the fonts,
-license and verification report, then serves the verified files alongside
-the page. The TTFs stay out of Git.
+`main`. You can also run it manually from Actions. It downloads the WOFF2 files,
+checksums, license and verification report. The TTF links point to the
+same release. Both formats stay out of Git.
 
 The `github-pages` environment allows deployments from `main` and release
 tags matching `*.*.*`. Browsers that cannot load a Beyond64K font can view

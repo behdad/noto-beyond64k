@@ -18,13 +18,31 @@ demo = Path(__file__).resolve().parent
 fonts = json.loads((args.source / "verified.json").read_text())
 if not fonts:
     raise ValueError("No fonts listed in verified.json")
+checksums = args.source / "WOFF2-SHA256SUMS"
+web = None
+if checksums.exists():
+    web = {}
+    for line in checksums.read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        if name in web:
+            raise ValueError(f"Duplicate checksum for {name}")
+        web[name] = digest
 for font in fonts:
     name = font["file"]
     if Path(name).name != name or not name.endswith(".ttf"):
         raise ValueError(f"Invalid font filename: {name}")
+    if web is not None:
+        if args.tag:
+            font["ttf"] = {"file": name, "bytes": font["bytes"]}
+        name = Path(name).with_suffix(".woff2").name
+        if name not in web:
+            raise ValueError(f"Missing checksum for {name}")
+        font.update(
+            file=name, sha256=web[name], bytes=(args.source / name).stat().st_size
+        )
     with (args.source / name).open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != font["sha256"]:
-            raise ValueError(f"{name} differs from verified.json")
+            raise ValueError(f"Checksum mismatch for {name}")
 site.mkdir(parents=True, exist_ok=True)
 for font in fonts:
     name = font["file"]

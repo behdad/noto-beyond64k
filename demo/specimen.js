@@ -11,7 +11,7 @@ const count = n => n.toLocaleString("en-US");
 const mib = font => (font.bytes / 1048576).toFixed(1) + " MiB";
 const variable = font => Boolean(font.variable_inputs);
 const serif = font => font.file.startsWith("NotoSerif");
-const cjk = font => !/NoCJK|SansBeyond64KVariable\.ttf/.test(font.file);
+const cjk = font => !/NoCJK|SansBeyond64KVariable\./.test(font.file);
 const fonts = specimen.fonts;
 const faces = new Map();
 
@@ -102,9 +102,16 @@ async function selectFont() {
   play.disabled = true;
   setWeight();
   statusLine.className = "";
-  statusLine.textContent = "Loading " + font.file + "…";
+  const format = font.file.endsWith(".woff2") ? "WOFF2" : "TTF";
+  statusLine.textContent = "Loading " + font.file + " · " + mib(font) + "…";
   get("download").href = url;
-  get("download").textContent = "Download · " + mib(font);
+  get("download").textContent = format + " · " + mib(font);
+  get("ttf").hidden = !font.ttf;
+  if (font.ttf) {
+    get("ttf").href = "https://github.com/behdad/noto-beyond64k/releases/download/" +
+      encodeURIComponent(specimen.tag) + "/" + encodeURIComponent(font.ttf.file);
+    get("ttf").textContent = "TTF · " + mib(font.ttf);
+  }
   if (!faces.has(id)) {
     const face = new FontFace("Beyond" + id, 'url("' + url + '")',
                               {weight: variable(font) ? "400 700" : "400"});

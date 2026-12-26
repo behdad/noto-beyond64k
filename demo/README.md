@@ -43,6 +43,22 @@ and run with HarfBuzz and `--enable-features=FontScriptMetrics`. At 64 px,
 Sans gives Latin an 87 px caret and Arabic a 135 px caret. The sample grid
 keeps its fixed line spacing.
 
+## Browser benchmark
+
+To repeat the [first-page timings](../README.md#first-page-in-chromium),
+use Node.js with Playwright installed and point `CHROMIUM` at the patched
+executable. Pass one directory per release, each containing the two variable
+CJK WOFF2 files.
+
+```sh
+CHROMIUM="$HOME/chromium/src/out/BoringExpansion/chrome" \
+  node demo/bench.cjs previous-release/ dist/
+```
+
+The script opens a fresh page for each sample, reads the file into memory,
+then times font loading and the first canvas draw separately. It alternates
+releases, discards one warm-up per file and prints the median of seven runs.
+
 ## GitHub Pages
 
 [Try the live specimen](https://behdad.github.io/noto-beyond64k/). The

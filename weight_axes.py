@@ -11,21 +11,23 @@ CJK_AXIS = "CJKW"
 
 def project(f, tag, axes):
     """Assign all of this input's variation data to its weight coordinate."""
-    # Decode tuples with the original one-axis fvar before replacing it.
+    # Decode tuples with the original fvar before replacing it.
+    source_axes = [tag] + [a.axisTag for a in f["fvar"].axes[1:]]
     gvar = f["GVAR"]
     if tag != "wght":
         for variations in gvar.variations.values():
             for v in variations:
-                v.axes = {tag: v.axes["wght"]}
+                if "wght" in v.axes:
+                    v.axes[tag] = v.axes.pop("wght")
     for table in ("GDEF", "HVAR", "BASE"):
         if table not in f or getattr(f[table].table, "VarStore", None) is None:
             continue
         regions = f[table].table.VarStore.VarRegionList
         regions.RegionAxisCount = len(axes)
         for region in regions.Region:
-            (weight,) = region.VarRegionAxis
+            old = dict(zip(source_axes, region.VarRegionAxis, strict=True))
             region.VarRegionAxis = [
-                weight if axis == tag else builder.buildVarRegionAxis((0, 0, 0))
+                old[axis] if axis in old else builder.buildVarRegionAxis((0, 0, 0))
                 for axis in axes
             ]
 
@@ -58,8 +60,10 @@ def share_weight(f, curves):
         axis = copy(f["fvar"].axes[0])
         axis.axisTag = tag
         label = "CJK Weight" if tag == CJK_AXIS else f"Weight Curve {i}"
-        axis.axisNameID = f["name"].addName(label)
-        axis.minValue = axis.defaultValue = 0
+        component = curves[tag] is None
+        axis.axisNameID = f["name"].addName("Component shape" if component else label)
+        axis.minValue = -1 if component else 0
+        axis.defaultValue = 0
         axis.maxValue = 1
         axis.flags = 1
         f["fvar"].axes.append(axis)
@@ -79,11 +83,20 @@ def share_weight(f, curves):
     regions = []
     rows = [[] for _ in axes]
     for i, curve in enumerate(curves.values()):
-        if i:
+        if curve is None:
+            continue  # VARC supplies this coordinate at component draw time.
+        if i and axes[i] != CJK_AXIS:
             curve = instance_knots(f, curve)
+        # The CJK source default is lighter than Regular. A constant region
+        # carries the offset at 400 and the tents encode changes from there.
+        bias = curve[0]
+        if bias:
+            regions.append({})
+            for j, row in enumerate(rows):
+                row.append(round(16384 * bias) if i == j else 0)
         keys = sorted(k for k in curve if k >= 0)
         for n, peak in enumerate(keys[1:], 1):
-            delta = curve[peak] - (0 if i else peak)
+            delta = curve[peak] - bias - (0 if i else peak)
             if not delta:
                 continue
             end = keys[n + 1] if n + 1 < len(keys) else peak

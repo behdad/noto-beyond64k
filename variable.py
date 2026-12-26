@@ -8,6 +8,7 @@ from pathlib import Path
 
 import build
 import cjk_variable
+import varclaudia
 import weight_axes
 from fontTools.ttLib import TTFont
 
@@ -59,8 +60,7 @@ def rebase(path, family):
 def candidate(family, target):
     design, _ = build.TARGETS[target]
     if family.endswith("CJKjp"):
-        src = Path("cjk") / design / "Variable/TTF" / (family + "-VF.ttf")
-        return rebase(src, family)
+        return varclaudia.source(design)
     folder = Path("upstream/fonts") / family.removesuffix("UI")
     file = (
         family[:-2] + "-UI-VF.ttf" if family.endswith("UI") else family + "[wght].ttf"
@@ -85,14 +85,17 @@ def select_inputs(regular, target):
         vf = candidate(family, target)
         if vf is None:
             continue
-        cjk = family.endswith("CJKjp")
         with TTFont(vf) as f:
+            if family.endswith("CJKjp"):
+                cjk_variable.add_axes(f, curves, weight_axes.CJK_AXIS)
+                tags[i] = weight_axes.CJK_AXIS
+                selected[i] = str(vf)
+                continue
             if (
                 f["fvar"].getAxes() != WEIGHT
                 or "avar" in f
                 and f["avar"].majorVersion != 1
-                or not cjk
-                and any(
+                or any(
                     tag in f and getattr(f[tag].table, "FeatureVariations", None)
                     for tag in ("GSUB", "GPOS")
                 )
@@ -101,14 +104,11 @@ def select_inputs(regular, target):
             curve = f["avar"].segments["wght"] if "avar" in f else LINEAR
         if not i:
             curves["wght"] = curve
-        if cjk:
-            tag = weight_axes.CJK_AXIS
-        else:
-            tag = next((t for t, mapping in curves.items() if mapping == curve), None)
-            if not tag:
-                if target != "serif":
-                    continue
-                tag = f"WGT{len(curves)}"
+        tag = next((t for t, mapping in curves.items() if mapping == curve), None)
+        if not tag:
+            if target != "serif":
+                continue
+            tag = f"WGT{len(curves)}"
         curves[tag] = curve
         tags[i] = tag
         selected[i] = str(vf)
@@ -125,7 +125,9 @@ class WeightMerger(build.NotoMerger):
         self.tags = tags
         self.curves = curves
         self.spacing = None
+        self.varc = None
         self.options.drop_tables = [t for t in build.DROP if t != "STAT"] + [
+            "VORG",
             "VVAR",
             "MVAR",
             "prep",
@@ -135,7 +137,7 @@ class WeightMerger(build.NotoMerger):
     def _preMerge(self, f):
         tag = self.tags[self.index]
         if tag == weight_axes.CJK_AXIS:
-            cjk_variable.replace_outlines(f, build.TARGETS[self.target][0])
+            self.varc = cjk_variable.take_varc(f, list(self.curves))
             self.spacing = weight_axes.ConditionalSpacing(
                 f["GPOS"].table, list(self.curves).index(tag)
             )
@@ -152,7 +154,8 @@ class WeightMerger(build.NotoMerger):
 
     def _postMerge(self, f):
         super()._postMerge(f)
-        if self.spacing:
+        if self.varc is not None:
+            f["VARC"] = self.varc
             self.spacing.restore(f["GPOS"].table)
         name = stem(self.target)
         for i in f["fvar"].instances:

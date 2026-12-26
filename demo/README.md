@@ -38,36 +38,29 @@ and run with HarfBuzz and `--enable-features=FontScriptMetrics`. At 64 px,
 Sans gives Latin an 87 px caret and Arabic a 135 px caret. The sample grid
 keeps its fixed line spacing.
 
-## Browser benchmark
+## Benchmarks
 
-The [Chromium timings](../README.md#first-page-in-chromium) use the two
-released WOFF2 files. Put them in `dist/` and run this from the repository
-root with Playwright installed.
+The [timings](../README.md#speed) cover every entry in each font’s default
+Unicode `cmap` at weight 400. The TTFs and WOFF2s have identical mappings.
+We verified that the three native backends agree on every glyph ID.
 
-```sh
-CHROMIUM="$HOME/chromium/src/out/BoringExpansionRelease/chrome" \
-  node demo/bench.cjs dist/
-```
+Each pass visits 70,920 code points in Sans and 59,688 in Serif, in Unicode
+order. If several code points map to one glyph, we draw it once for each
+code point. This includes spaces and other characters without ink. We skip
+variation sequences and glyphs with no direct mapping. A renderer can
+still draw those glyphs as parts of a composite.
 
-We used patched Chromium 162.0.8240.0 with the [Fontations changes](#rendering-libraries)
-below, `is_debug = false` and `is_component_build = false` on a Ryzen 9
-5900X running Linux.
-
-Each sample starts on a fresh page with the WOFF2 bytes in memory.
-The timer covers loading the font, drawing U+4E00 through U+51E7 on a
-canvas at 32 px and weight 400, and reading the pixels back. We then
-clear the canvas, time an immediate redraw separately and check that
-its pixels match. We discard one warm-up per file and take the median of
-15 runs. Each total measures loading and the first draw in a single run.
+For each font, the estimate per 1,000 is the total drawing time multiplied
+by 1,000 and divided by the number of code points. Each code point carries
+equal weight, so a particular language or passage can have a different cost.
 
 ### Outline benchmark
 
-[bench-draw.cc](bench-draw.cc) times the same 1,000 characters at weight
-400 on one CPU core using the released TTFs. It looks up the glyphs before
-timing and draws each outline once with empty callbacks, so the timing
-excludes font loading and rasterization. Of these characters, 995 in Sans
-and 991 in Serif use `VARC`. The benchmark rotates the backend order
-and reports the median CPU time over 101 runs after one warm-up per backend.
+[bench-draw.cc](bench-draw.cc) uses `hb_face_collect_unicodes` to list the
+mappings and resolves them to glyph IDs before timing. Each backend draws
+the same sequence with empty callbacks on one CPU core. We rotate which
+backend goes first, discard one warm-up per backend and report median CPU
+time over nine passes. This excludes font loading, shaping and rasterization.
 
 ```sh
 HB="$HOME/harfbuzz"
@@ -78,43 +71,41 @@ for family in Sans Serif; do
 done
 ```
 
-### Skrifa and shared peaks
+### Browser benchmark
 
-Each `VARC` component can set its own coordinates. A renderer that cached
-the result for the whole font must recompute it when those coordinates
-change. [Fontations #2604](https://github.com/googlefonts/fontations/pull/2604)
-records the one or two axes that affect most shared peaks and precomputes
-reciprocals for those axes. This lets Skrifa skip the other axes and
-replace divisions with multiplications that preserve the exact rounding
-of the original calculation.
+[bench.cjs](bench.cjs) uses the release WOFF2 files. Put them in `dist/`
+and run this from the repository root with Playwright, Python, FontTools
+and Brotli installed.
 
-We drew the same 1,000 characters at weight 400 in the Fontations backend
-of HarfBuzz with and without #2604. Linux `perf` counted retired instructions
-and division operations on one core over 36 passes with empty callbacks.
-These counts cover the entire draw loop, including work outside Skrifa.
+```sh
+CHROMIUM="$HOME/chromium/src/out/BoringExpansionRelease/chrome" \
+  node demo/bench.cjs dist/
+```
 
-**↓ Lower is better.** Each row shows the effect of #2604 on a fixed font.
-
-| Font | Instructions ↓ | Change ↓ | Division operations ↓ | Change ↓ |
-| --- | ---: | ---: | ---: | ---: |
-| Serif | 5.75 billion → 4.54 billion | −21% | 11.22 million → 0.25 million | −98% |
-| Sans | 4.64 billion → 3.66 billion | −21% | 9.48 million → 0.23 million | −98% |
+Each run starts on a fresh page. Before timing, the script reads the
+WOFF2 into memory and prepares the characters from its `cmap` with
+FontTools. It times loading the web font, then drawing each character
+separately with `fillText` at 32 px. A pixel readback flushes the canvas
+before each reuse. These times include JavaScript, browser text layout
+and rasterization. Chromium can apply shaping or fallback even for a
+single character. We discard one warm-up and report median elapsed time
+over five runs. The combined time is the median of the individual runs’
+totals, so it can differ from the sum of the two medians.
 
 ### Rendering libraries
 
-For the timings we used optimized builds on December 26, 2026.
-Chromium and the native benchmark both included Fontations
-#2597–#2602 and #2604. We also verified rendering with
-[#2605](https://github.com/googlefonts/fontations/pull/2605),
-[#2606](https://github.com/googlefonts/fontations/pull/2606) and
-[#2607](https://github.com/googlefonts/fontations/pull/2607).
-Those three changes target CFF2. These fonts use `GLYF` and `GVAR`.
+We used a Ryzen 9 5900X running Linux and optimized builds on December 26,
+2026. Patched Chromium 162.0.8240.0 used `is_debug = false` and
+`is_component_build = false`. Both the browser and native benchmarks
+include Fontations #2597–#2602 and #2604–#2607. The newest three
+changes speed up CFF2. The fonts here use `GLYF` and `GVAR` for outlines
+and deltas.
 
 | Library | Base commit | Changes included |
 | --- | --- | --- |
 | HarfBuzz | [6fd794a20](https://github.com/harfbuzz/harfbuzz/commit/6fd794a20a6be1055515747681fa5fe6d8659b94) | Includes [#7074](https://github.com/harfbuzz/harfbuzz/pull/7074) upstream |
 | FreeType | [7f8530a61](https://gitlab.freedesktop.org/freetype/freetype/-/commit/7f8530a61d4619cccd20009ad41bcd578703d71f) | MRs !497–!511, including [!510](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/510) for loading VARC components |
-| Fontations | [47dc906e3](https://github.com/googlefonts/fontations/commit/47dc906e3a90de658fb91de56c12771ee08fd72b) | PRs #2597–#2602 and [#2604](https://github.com/googlefonts/fontations/pull/2604) |
+| Fontations | [47dc906e3](https://github.com/googlefonts/fontations/commit/47dc906e3a90de658fb91de56c12771ee08fd72b) | PRs #2597–#2602, [#2604](https://github.com/googlefonts/fontations/pull/2604), [#2605](https://github.com/googlefonts/fontations/pull/2605), [#2606](https://github.com/googlefonts/fontations/pull/2606) and [#2607](https://github.com/googlefonts/fontations/pull/2607) |
 
 Build HarfBuzz with both the FreeType and Fontations backends enabled.
 Check that `hb-shape --list-font-funcs` lists `ot`, `ft` and `fontations`.

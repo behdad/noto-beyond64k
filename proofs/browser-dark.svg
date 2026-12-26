@@ -1,55 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="290" viewBox="0 0 880 290" role="img" fill="#e6edf3" font-family="system-ui, sans-serif">
-<title>First page in Chromium</title>
-<desc>WOFF2 download · MiB, Serif, unshared 24.0, VARC 13.5. WOFF2 download · MiB, Sans, unshared 20.0, VARC 13.6. Load + first draw · ms, Serif, unshared 513.5, VARC 275.1. Load + first draw · ms, Sans, unshared 464.8, VARC 337.3. First draw alone · ms, Serif, unshared 53.4, VARC 75.7. First draw alone · ms, Sans, unshared 45.6, VARC 69.5.</desc>
-<text x="8" y="24" text-anchor="start" fill="#e6edf3" font-size="18" font-weight="650">First page in Chromium</text>
-<text x="466" y="24" text-anchor="start" fill="#a9b9c5" font-size="15" font-weight="500">Shorter is better</text>
-<rect x="650" y="11" width="14" height="14" rx="3" fill="#8193a6"/>
-<text x="671" y="24" text-anchor="start" fill="#e6edf3" font-size="15" font-weight="500">Unshared</text>
-<rect x="778" y="11" width="14" height="14" rx="3" fill="#49cdb4"/>
-<text x="799" y="24" text-anchor="start" fill="#e6edf3" font-size="15" font-weight="500">VARC</text>
-<text x="142.667" y="68" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="650">WOFF2 download · MiB</text>
-<path d="M8 250h269.333" stroke="#35414b"/>
-<path d="M8 201h269.333" stroke="#35414b"/>
-<path d="M8 152h269.333" stroke="#35414b"/>
-<path d="M8 103h269.333" stroke="#35414b"/>
-<text x="75.3333" y="275" text-anchor="middle" fill="#a9b9c5" font-size="15" font-weight="500">Serif</text>
-<text x="50.3333" y="96" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">24.0</text>
-<path d="M28.3333 250V106.00q0 -3 3 -3h38q3 0 3 3V250Z" fill="#8193a6"/>
-<text x="100.333" y="160.312" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">13.5</text>
-<path d="M78.3333 250V170.31q0 -3 3 -3h38q3 0 3 3V250Z" fill="#49cdb4"/>
-<text x="210" y="275" text-anchor="middle" fill="#a9b9c5" font-size="15" font-weight="500">Sans</text>
-<text x="185" y="120.5" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">20.0</text>
-<path d="M163 250V130.50q0 -3 3 -3h38q3 0 3 3V250Z" fill="#8193a6"/>
-<text x="235" y="159.7" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">13.6</text>
-<path d="M213 250V169.70q0 -3 3 -3h38q3 0 3 3V250Z" fill="#49cdb4"/>
-<text x="440" y="68" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="650">Load + first draw · ms</text>
-<path d="M305.333 250h269.333" stroke="#35414b"/>
-<path d="M305.333 201h269.333" stroke="#35414b"/>
-<path d="M305.333 152h269.333" stroke="#35414b"/>
-<path d="M305.333 103h269.333" stroke="#35414b"/>
-<text x="372.667" y="275" text-anchor="middle" fill="#a9b9c5" font-size="15" font-weight="500">Serif</text>
-<text x="347.667" y="96" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">513.5</text>
-<path d="M325.667 250V106.00q0 -3 3 -3h38q3 0 3 3V250Z" fill="#8193a6"/>
-<text x="397.667" y="164.247" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">275.1</text>
-<path d="M375.667 250V174.25q0 -3 3 -3h38q3 0 3 3V250Z" fill="#49cdb4"/>
-<text x="507.333" y="275" text-anchor="middle" fill="#a9b9c5" font-size="15" font-weight="500">Sans</text>
-<text x="482.333" y="109.941" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">464.8</text>
-<path d="M460.333 250V119.94q0 -3 3 -3h38q3 0 3 3V250Z" fill="#8193a6"/>
-<text x="532.333" y="146.441" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">337.3</text>
-<path d="M510.333 250V156.44q0 -3 3 -3h38q3 0 3 3V250Z" fill="#49cdb4"/>
-<text x="737.333" y="68" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="650">First draw alone · ms</text>
-<path d="M602.667 250h269.333" stroke="#35414b"/>
-<path d="M602.667 201h269.333" stroke="#35414b"/>
-<path d="M602.667 152h269.333" stroke="#35414b"/>
-<path d="M602.667 103h269.333" stroke="#35414b"/>
-<text x="670" y="275" text-anchor="middle" fill="#a9b9c5" font-size="15" font-weight="500">Serif</text>
-<text x="645" y="139.304" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">53.4</text>
-<path d="M623 250V149.30q0 -3 3 -3h38q3 0 3 3V250Z" fill="#8193a6"/>
-<text x="695" y="96" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">75.7</text>
-<path d="M673 250V106.00q0 -3 3 -3h38q3 0 3 3V250Z" fill="#49cdb4"/>
-<text x="804.667" y="275" text-anchor="middle" fill="#a9b9c5" font-size="15" font-weight="500">Sans</text>
-<text x="779.667" y="154.45" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">45.6</text>
-<path d="M757.667 250V164.45q0 -3 3 -3h38q3 0 3 3V250Z" fill="#8193a6"/>
-<text x="829.667" y="108.04" text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">69.5</text>
-<path d="M807.667 250V118.04q0 -3 3 -3h38q3 0 3 3V250Z" fill="#49cdb4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="250" viewBox="0 0 880 250" role="img" fill="#e6edf3" font-family="system-ui, sans-serif">
+<title>Chromium · 1,000 Han characters · ms</title>
+<desc>Load + first draw, Sans 337.3 ms. Load + first draw, Serif 275.1 ms. Font load, Sans 267.7 ms. Font load, Serif 198.9 ms. First draw, Sans 69.5 ms. First draw, Serif 75.7 ms. Redraw, Sans 4.2 ms. Redraw, Serif 3.9 ms.</desc>
+<text x="8" y="24" text-anchor="start" fill="#e6edf3" font-size="18" font-weight="650">Chromium · 1,000 Han characters · ms</text>
+<text x="500" y="24" text-anchor="start" fill="#a9b9c5" font-size="16" font-weight="500">Shorter is better</text>
+<rect x="688" y="11" width="14" height="14" rx="3" fill="#49cdb4"/>
+<text x="709" y="24" text-anchor="start" fill="#e6edf3" font-size="16" font-weight="500">Sans</text>
+<rect x="790" y="11" width="14" height="14" rx="3" fill="#8cb5fc"/>
+<text x="811" y="24" text-anchor="start" fill="#e6edf3" font-size="16" font-weight="500">Serif</text>
+<path d="M8 209h864" stroke="#35414b"/>
+<path d="M8 162.667h864" stroke="#35414b"/>
+<path d="M8 116.333h864" stroke="#35414b"/>
+<path d="M8 70h864" stroke="#35414b"/>
+<text x="116" y="237" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">Load + first draw</text>
+<text x="83" y="62" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">337.3</text>
+<rect x="53" y="70.00" width="60" height="139.00" fill="#49cdb4"/>
+<text x="149" y="87.6324" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">275.1</text>
+<rect x="119" y="95.63" width="60" height="113.37" fill="#8cb5fc"/>
+<text x="332" y="237" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">Font load</text>
+<text x="299" y="90.6819" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">267.7</text>
+<rect x="269" y="98.68" width="60" height="110.32" fill="#49cdb4"/>
+<text x="365" y="119.034" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">198.9</text>
+<rect x="335" y="127.03" width="60" height="81.97" fill="#8cb5fc"/>
+<text x="548" y="237" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">First draw</text>
+<text x="515" y="172.359" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">69.5</text>
+<rect x="485" y="180.36" width="60" height="28.64" fill="#49cdb4"/>
+<text x="581" y="169.804" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">75.7</text>
+<rect x="551" y="177.80" width="60" height="31.20" fill="#8cb5fc"/>
+<text x="764" y="237" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">Redraw</text>
+<text x="731" y="199.269" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">4.2</text>
+<rect x="701" y="207.27" width="60" height="1.73" fill="#49cdb4"/>
+<text x="797" y="199.393" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="600">3.9</text>
+<rect x="767" y="207.39" width="60" height="1.61" fill="#8cb5fc"/>
 </svg>

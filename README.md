@@ -85,78 +85,54 @@ slider. The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
 
 ## Speed
 
-**Sharing CJK parts with `VARC` cuts the WOFF2 download by 44% for
-Serif and 32% for Sans.** In patched Chromium, loading the font from memory
-and drawing 1,000 distinct Han characters took **46% less time for Serif
-and 27% less for Sans**.
+**Patched Chromium loaded the web font and drew 1,000 distinct Han
+characters in 337 ms for Sans and 275 ms for Serif.** Redrawing the
+same text took about 4 ms. The WOFF2 files were already in memory,
+so these times exclude the download.
 
 ### First page in Chromium
 
-We built each font twice from the same sources. The unshared build stores
-each CJK glyph’s contours directly. Both builds have the same character
-coverage, weight range and layout features. Chromium used Skrifa for both.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="proofs/browser-dark.svg">
-  <img src="proofs/browser.svg" alt="Compared with unshared outlines, VARC reduces downloads and total time in Chromium for both families. The first draw alone takes longer.">
+  <img src="proofs/browser.svg" alt="Chromium spends most of its time loading the font. Drawing the same characters again takes only a few milliseconds.">
 </picture>
 
-**↓ Lower is better.** Each panel has its own scale. The table compares
-unshared outlines with `VARC`. Negative percentages are savings. The
-first row measures elapsed time from loading the WOFF2 bytes in memory
-through drawing the text at 32 px.
+**↓ Lower is better.** We measured elapsed time at 32 px and weight 400
+in a release build of Chromium with Skrifa. Each value is the median of
+15 runs. The total is measured separately, so the rows may not add up
+exactly.
 
-| Metric ↓ | Serif, unshared → `VARC` | Change ↓ | Sans, unshared → `VARC` | Change ↓ |
-| --- | ---: | ---: | ---: | ---: |
-| **Load + first draw** | **513.5 → 275.1 ms** | **−46%** | **464.8 → 337.3 ms** | **−27%** |
-| Font load | 459.6 → 198.9 ms | −57% | 418.7 → 267.7 ms | −36% |
-| First draw alone | 53.4 → 75.7 ms | +42% | 45.6 → 69.5 ms | +52% |
-| WOFF2 download | 24.0 → 13.5 MiB | −44% | 20.0 → 13.6 MiB | −32% |
-| TTF size | 59.7 → 25.3 MiB | −58% | 52.0 → 32.7 MiB | −37% |
-
-Assembling glyphs from parts added 22–24 ms to the first draw. The smaller
-files saved **261 ms** in font loading for Serif and **151 ms** for Sans.
-An immediate redraw took about 4 ms. Times are medians of 15 runs. We
-measured the total separately, so the rows may not add up exactly.
+| Metric | Sans ↓ | Serif ↓ |
+| --- | ---: | ---: |
+| **Load + first draw** | **337.3 ms** | **275.1 ms** |
+| Font load | 267.7 ms | 198.9 ms |
+| First draw | 69.5 ms | 75.7 ms |
+| Redraw | 4.2 ms | 3.9 ms |
 
 ### Drawing outlines
 
-**HarfBuzz and Skrifa finished within 0.12 ms of each other** on both
-`VARC` fonts. Drawing 1,000 distinct Han characters took about 9 ms for
-Serif and 7 ms for Sans. FreeType took 13–14% longer than HarfBuzz.
+**Skrifa and HarfBuzz finished within 1.4% of each other** on both fonts.
+FreeType took 14% longer than HarfBuzz for Sans and 13% longer for Serif.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="proofs/outlines-dark.svg">
-  <img src="proofs/outlines.svg" alt="CPU time for 1,000 Han outlines. HarfBuzz and Skrifa are close on both VARC fonts, followed by FreeType. Unshared outlines take less time in every renderer.">
+  <img src="proofs/outlines.svg" alt="CPU time for 1,000 Han outlines. HarfBuzz and Skrifa are close on both fonts, followed by FreeType.">
 </picture>
 
-**↓ Lower times are faster.** Compare the first two numeric columns to
-see which renderer draws the shared outlines fastest. The last column
-shows how much more time each renderer needs relative to its own
-unshared baseline. Times are medians of 101 runs on one core at weight
-400, excluding font loading and rasterization.
+**↓ Lower is better.** Each renderer drew the same 1,000 outlines at
+weight 400. Times are medians of 101 runs on one CPU core, excluding
+font loading and rasterization. Percentages show the difference in CPU
+time relative to HarfBuzz for the same font.
 
-| Font | Renderer | With `VARC` ↓ | vs. HarfBuzz with `VARC` ↓ | Unshared ↓ | `VARC` ÷ unshared ↓ |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Serif | HarfBuzz | **8.88 ms** | 0% | 1.00 ms | 8.86× |
-| Serif | Skrifa | 9.00 ms | +1.3% | 1.42 ms | 6.36× |
-| Serif | FreeType | 10.07 ms | +13% | 2.04 ms | 4.93× |
-| Sans | HarfBuzz | **6.94 ms** | 0% | 0.75 ms | 9.26× |
-| Sans | Skrifa | 7.03 ms | +1.3% | 1.07 ms | 6.56× |
-| Sans | FreeType | 7.90 ms | +14% | 1.61 ms | 4.91× |
+| Renderer | Sans ↓ | vs. HarfBuzz ↓ | Serif ↓ | vs. HarfBuzz ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| HarfBuzz | **6.94 ms** | baseline | **8.88 ms** | baseline |
+| Skrifa | 7.03 ms | +1.3% | 9.00 ms | +1.3% |
+| FreeType | 7.90 ms | +13.9% | 10.07 ms | +13.4% |
 
-FreeType has the smallest multiplier because it takes longer to draw the
-unshared outlines. In Serif, it starts at 2.04 ms compared with 1.00 ms
-for HarfBuzz. With `VARC`, FreeType still takes **1.19 ms longer**.
-
-These measurements include [Fontations #2604](https://github.com/googlefonts/fontations/pull/2604).
-It lets Skrifa skip axes that do not affect a component and reuse
-precomputed reciprocals. That eliminated **98% of division operations**
-and reduced the [instruction count](demo/README.md#skrifa-and-shared-peaks)
-by 21% in this test.
-
-See the [benchmark method](demo/README.md#browser-benchmark) and the
-[development builds](demo/README.md#rendering-libraries) we tested.
+See the [benchmark method](demo/README.md#browser-benchmark), the
+[development builds](demo/README.md#rendering-libraries) and
+[how Skrifa speeds up variable composites](demo/README.md#skrifa-and-shared-peaks).
 
 ## Script-specific line metrics
 

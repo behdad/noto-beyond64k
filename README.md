@@ -36,6 +36,26 @@ The fonts exercise features of the [fifth edition of the Open Font Format](https
   quadratic segments. Fewer points also mean fewer weight deltas in
   `GVAR`. Both Sans fonts without CJK use quadratic outlines.
 
+## How we got here
+
+Behdad Esfahbod’s [2015 OpenType wishlist](https://behdad.org/doc/opentype-be)
+included cubic curves in TrueType outlines and smart components. In 2021,
+Rod Sheeter [outlined four proposals for the Boring Expansion](https://github.com/harfbuzz/boring-expansion-spec/blob/5ffd1b85390e23eb706d896b5e9de81345ba1d8d/README.md)
+to build compact, multiscript fonts from reusable parts. Dave Crossland,
+Esfahbod, Laurence Penney, Liam Quin and Sheeter [submitted them to ISO](https://github.com/harfbuzz/boring-expansion-spec/blob/main/iso_docs/WG03_otf-improvements.pdf)
+in April 2023. At [ATypI Paris](https://behdad.org/doc/better-engineered-font-formats-2023-slides.pdf)
+that year, Esfahbod and Crossland showed a merged Noto Sans with over
+100,000 glyphs, even without CJK.
+
+ISO published all four features in [OFF5](https://www.iso.org/standard/14496-22)
+in July 2026. The rollout began in earnest when the standard became
+[free to download on September 28](https://lists.aau.at/pipermail/mpeg-otspec/2026-September/003558.html).
+On October 22, [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
+enabled Beyond64K and cubic outlines by default. In December,
+[Noto Beyond64K 0.7.0](https://github.com/behdad/noto-beyond64k/releases/tag/0.7.0)
+brought all four features together in both variable fonts with CJK.
+Sans now fits 180,497 glyphs in a 14.7 MiB web font.
+
 ## Variable fonts
 
 One weight slider runs from Regular (400) to Bold (700) for Latin, Arabic,

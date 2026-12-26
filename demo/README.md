@@ -26,3 +26,16 @@ and variable uses 甙甚 with `ja`. Recheck those pairs if glyph order changes.
 The editable line starts with السَّلَامُ. Switch between Arabic and Default
 to check joining and mark positioning. Text outside the selected font’s
 coverage can use browser fallback.
+
+## GitHub Pages
+
+[Try the live specimen](https://behdad.github.io/noto-beyond64k/). The
+[Pages workflow](../.github/workflows/pages.yml) builds from the latest
+stable release when a release is published or the specimen changes on
+`main`. You can also run it manually from Actions. It downloads the fonts,
+license and verification report, then serves the verified files alongside
+the page. The TTFs stay out of Git.
+
+The `github-pages` environment allows deployments from `main` and release
+tags matching `*.*.*`. Browsers that cannot load a Beyond64K font can view
+the static Regular proofs and download the fonts.

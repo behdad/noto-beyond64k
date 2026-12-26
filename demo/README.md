@@ -8,7 +8,7 @@ immediately after verification.
 # Preview WOFF2 after running ./package.sh
 python3 demo/build.py dist
 
-# Preview TTF after running ./verify.py --all
+# Preview TTF after running ./verify.py
 python3 demo/build.py
 ```
 
@@ -18,19 +18,17 @@ For release assets, pass `--tag TAG` to link to that release. Use
 the SHA-256 hashes before copying the fonts. It reads `verified.json` and
 `OFL.txt` from the source directory. If `WOFF2-SHA256SUMS` is present, all
 the listed fonts must be available as WOFF2. The browser requests only
-the selected font, starting with variable Serif with CJK when available.
+the selected font, starting with Serif at weight 600.
 
 For live text, use a custom Chromium build with the changes in
 [CL 9046265](https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1)
 and the Skia, PDFium and OTS patches it lists. We tested this build on
-Linux. All four CJK fonts use cubic and quadratic curves in `GLYF`.
-The two variable CJK fonts also require avar2 and VARC.
+Linux. Both fonts use cubic and quadratic curves in `GLYF`, avar2 and VARC.
 
 Drag **Weight** or choose **Play weight** to vary the visible `wght` axis
 from 400 to 700. Green samples
 exercise glyph IDs above 65,535. In Serif, the adjacent IDs 65,535 and 65,536
-come from different pairs in the two builds. Regular uses 璛璜 with `zh-HK`.
-Variable Serif uses 糨 with `zh-HK` and 糪 with `zh-TW`. Recheck these
+come from 糨 with `zh-HK` and 糪 with `zh-TW`. Recheck these
 forms if the glyph order changes.
 
 The editable line starts with السَّلَامُ. Switch between Arabic and Default
@@ -70,4 +68,4 @@ same release. Both formats stay out of Git.
 
 The `github-pages` environment allows deployments from `main` and release
 tags matching `*.*.*`. Browsers that cannot load a Beyond64K font can view
-the static Regular proofs and download the fonts.
+the proofs at weight 600 and download the fonts.

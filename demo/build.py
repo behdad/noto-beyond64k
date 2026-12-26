@@ -16,8 +16,10 @@ args = parser.parse_args()
 site = args.output
 demo = Path(__file__).resolve().parent
 fonts = json.loads((args.source / "verified.json").read_text())
-if not fonts:
-    raise ValueError("No fonts listed in verified.json")
+# Earlier releases also included static fonts and builds without CJK.
+fonts = [font for font in fonts if font.get("varc_glyphs")]
+if len(fonts) != 2 or not all(font.get("variable_inputs") for font in fonts):
+    raise ValueError("Expected variable Sans and Serif with VARC")
 checksums = args.source / "WOFF2-SHA256SUMS"
 web = None
 if checksums.exists():

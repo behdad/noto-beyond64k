@@ -2,6 +2,7 @@
 // Requires Playwright and a Chromium build that supports Beyond64K.
 const { chromium } = require("playwright");
 const path = require("node:path");
+const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 async function measure(browser, file) {
@@ -43,13 +44,17 @@ async function main() {
   try {
     console.log("Chromium", browser.version(), "median ms over 7 runs");
     for (const family of ["Sans", "Serif"]) {
-      const suffix = family === "Sans" ? "CJK" : "";
-      const file = `Noto${family}Beyond64KVariable${suffix}.woff2`;
+      const files = dirs.map(dir => {
+        const stem = path.join(dir, `Noto${family}Beyond64K`);
+        if (fs.existsSync(stem + ".woff2")) return stem + ".woff2";
+        // Through 0.7.0, Sans without CJK occupied the "Variable" filename.
+        return stem + (family === "Sans" ? "VariableCJK.woff2" : "Variable.woff2");
+      });
       const results = dirs.map(() => []);
       // Warm up each file once. Alternate releases on each pass.
       for (let pass = 0; pass <= 7; pass++) {
-        for (const [index, dir] of dirs.entries()) {
-          const sample = await measure(browser, path.join(dir, file));
+        for (const [index, file] of files.entries()) {
+          const sample = await measure(browser, file);
           if (pass) results[index].push(sample);
         }
       }

@@ -25,8 +25,8 @@
       <label>Size <output id="pixels" for="size"></output>
         <input id="size" type="range" min="28" max="108" value="64">
       </label>
-      <label>Weight <code>wght</code> <output id="value" for="weight"></output>
-        <input id="weight" type="range" min="400" max="700" value="400">
+      <label>Weight <code>wght</code> <output id="value" for="weight">600</output>
+        <input id="weight" type="range" min="400" max="700" value="600">
       </label>
       <button id="play" type="button" disabled>Play weight</button>
     </div>
@@ -75,15 +75,15 @@
     </aside>
     <section id="reference" hidden>
       <h2>Static samples</h2>
-      <p>HarfBuzz rendering of Sans and Serif Regular with CJK.</p>
+      <p>HarfBuzz rendering of variable Sans and Serif at weight 600.</p>
       <div>
-        <img src="Sans.png" loading="lazy" alt="Noto Sans Beyond64K Regular in Latin, Arabic, Devanagari, Tamil, Thai, Japanese and Korean">
-        <img src="Serif.png" loading="lazy" alt="Noto Serif Beyond64K Regular in Latin, Arabic, Hebrew, Devanagari, Tamil, Thai, Japanese and Korean">
+        <img src="Sans.png" loading="lazy" alt="Noto Sans Beyond64K at weight 600 in Latin, Arabic, Devanagari, Tamil, Thai, Japanese and Korean">
+        <img src="Serif.png" loading="lazy" alt="Noto Serif Beyond64K at weight 600 in Latin, Arabic, Hebrew, Devanagari, Tamil, Thai, Japanese and Korean">
       </div>
     </section>
   </main>
   <footer>
-    <span>All fonts use 24-bit glyph IDs. CJK uses cubic curves in <code>GLYF</code>. Variable CJK also uses avar2 and <a href="https://github.com/behdad/noto-cjk-varclaudia">VARC</a>.</span>
+    <span>Both fonts use 24-bit glyph IDs, cubic curves in <code>GLYF</code>, avar2 and <a href="https://github.com/behdad/noto-cjk-varclaudia">VARC</a>.</span>
     <a href="OFL.txt">SIL Open Font License</a>
   </footer>
 </body>

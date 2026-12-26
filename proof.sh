@@ -25,11 +25,11 @@ Office AV — Zürich
 東京都漢字骨
 안녕하세요'
     fi
-    "$hb_view" --draw --font-size=48 --font-extents=54,22,0 --margin=36 \
+    "$hb_view" --draw --variations=wght=600 --font-size=48 --font-extents=54,22,0 --margin=36 \
         --foreground=172936 --background=FCFAF6 \
-        "Noto${family}Beyond64K-Regular.ttf" "$text" -o "proofs/$family.png"
+        "Noto${family}Beyond64K.ttf" "$text" -o "proofs/$family.png"
 done
 
-"$hb_view" --draw --language=ar --font-size=144 --font-extents=148,54,0 --margin=24 \
+"$hb_view" --draw --variations=wght=600 --language=ar --font-size=144 --font-extents=148,54,0 --margin=24 \
     --foreground=172825 --background=F8F6F0 \
-    NotoSansBeyond64K-Regular.ttf 'السَّلَامُ' -o proofs/Arabic.png
+    NotoSansBeyond64K.ttf 'السَّلَامُ' -o proofs/Arabic.png

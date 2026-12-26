@@ -14,3 +14,4 @@ fonts=(
 )
 cp "${fonts[@]}" OFL.txt verified.json dist/
 (cd dist && sha256sum "${fonts[@]}" > SHA256SUMS)
+./webfonts.py

@@ -107,26 +107,17 @@ for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools](https://github.com/fonttools/fonttools)
+You’ll need Python 3.11+, Bash, Git, [FontTools d6c5e83bf](https://github.com/fonttools/fonttools/commit/d6c5e83bfd2115ac099325bf0428d0247ce3d445)
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.
-
-The build uses [FontTools #4606](https://github.com/fonttools/fonttools/pull/4606)
-for variable CJK outlines and [#4604](https://github.com/fonttools/fonttools/pull/4604)
-for per-script line metrics. Until #4604 lands, combine the two revisions
-in a separate worktree.
 
 ```sh
 git clone https://github.com/behdad/noto-beyond64k.git
 cd noto-beyond64k
 
 # Adjust these paths to match your checkouts.
-export FONTTOOLS="$HOME/fonttools-beyond64k"
-git -C "$HOME/fonttools" fetch origin main pull/4604/head
-git -C "$HOME/fonttools" worktree add --detach "$FONTTOOLS" 55a6780bd
-git -C "$FONTTOOLS" merge --no-edit 3f4c96a03
-
+export FONTTOOLS="$HOME/fonttools"
 export HB_BIN="$HOME/harfbuzz/build/util"
 export PATH="$HB_BIN:$PATH"
 

@@ -172,11 +172,7 @@ def prepare():
             )
         print("FontTools", fontTools.__version__, file=out)
         if (FT / ".git").exists():
-            revision, tree, *parents = git(FT, "log", "-1", "--format=%H %T %P").split()
-            if len(parents) == 2:
-                # A local merge commit varies by builder. Record its inputs
-                # and the resulting tree so the checkout can be reproduced.
-                revision = f"{parents[0]} + {parents[1]} (tree {tree})"
+            revision = git(FT, "rev-parse", "HEAD")
             if git(FT, "diff", "HEAD", "--name-only", "--", "Lib/fontTools/merge"):
                 revision += " (local merger changes)"
             print("FontTools revision", revision, file=out)
@@ -193,7 +189,7 @@ class NotoMerger(Merger):
     """Retain all glyphs but keep secondary designs from taking over a script."""
 
     def __init__(self):
-        super().__init__(Options(drop_tables=DROP, script_metrics=True))
+        super().__init__(Options(drop_tables=DROP))
         self.copyrights = {}
         self.index = 0
 

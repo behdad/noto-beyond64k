@@ -3,30 +3,33 @@
     "file": "NotoSansBeyond64K-Regular.ttf",
     "inputs": 177,
     "glyphs": 178783,
+    "cjk_glyphs_with_cubics": 63002,
     "codepoints": 70920,
     "mapped_above_65535": 50209,
     "variation_sequences": 14838,
     "shaping_comparisons": 81,
     "shared_defaults_checked_without_locl": 8,
-    "bytes": 40734692,
-    "sha256": "9f3ae4c6421000325134b2ce707b55b33c5946b08fdcecae902ee7d9a178a916"
+    "bytes": 38382876,
+    "sha256": "c29559321492f1fd575f706e13a41992010d2146e7af833d0e0941f6de117d54"
   },
   {
     "file": "NotoSerifBeyond64K-Regular.ttf",
     "inputs": 40,
     "glyphs": 105839,
+    "cjk_glyphs_with_cubics": 64832,
     "codepoints": 59688,
     "mapped_above_65535": 26753,
     "variation_sequences": 14787,
     "shaping_comparisons": 86,
     "shared_defaults_checked_without_locl": 9,
-    "bytes": 43527792,
-    "sha256": "425a86f15122f206700255b8b964073bdf2152309737cb765dcd4a64862c83dc"
+    "bytes": 37573312,
+    "sha256": "24bde84a97a72e7a2e2831e588f6c3ad363ff9f9c4854bd2c15f600662c08a60"
   },
   {
     "file": "NotoSansBeyond64KNoCJK-Regular.ttf",
     "inputs": 176,
     "glyphs": 113248,
+    "cjk_glyphs_with_cubics": 0,
     "codepoints": 27446,
     "mapped_above_65535": 6735,
     "variation_sequences": 51,

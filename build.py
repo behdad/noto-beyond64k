@@ -17,6 +17,9 @@ sys.path.insert(0, str(FT / "Lib"))
 
 import fontTools
 from fontTools.merge import Merger, Options
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.reverseContourPen import ReverseContourPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables
@@ -68,28 +71,58 @@ def subset_variations(vf, dest, location, *options):
     )
 
 
+def cjk_otf(family):
+    return Path("cjk") / family / "OTF/Japanese" / f"Noto{family}CJKjp-Regular.otf"
+
+
 def cjk_regular(family):
     name = f"Noto{family}CJKjp"
     root = Path("cjk") / family
     vf = root / "Variable/TTF" / (name + "-VF.ttf")
-    otf = root / "OTF/Japanese" / (name + "-Regular.otf")
+    otf = cjk_otf(family)
     dest = Path("regular") / (name + "-Regular.ttf")
     subset_variations(vf, dest, "wght=400")
     with TTFont(dest) as static, TTFont(otf) as reference, TTFont(vf) as source:
         if not (
             static["maxp"].numGlyphs == source["maxp"].numGlyphs
             and static.getBestCmap().keys() == source.getBestCmap().keys()
-            and static.getBestCmap().keys() == reference.getBestCmap().keys()
         ):
             raise ValueError(f"{name} lost coverage during instancing")
         # hb-subset retains Thin/ExtraLight names from the default master.
-        # Match the published Regular names without importing CFF outlines.
         static["name"] = reference["name"]
         static["OS/2"].fsSelection = reference["OS/2"].fsSelection
         if "STAT" in static:
             del static["STAT"]
         static.save(dest)
     return dest
+
+
+def use_cjk_outlines(font, family):
+    """Fit the Regular CFF outlines into GLYF, keeping the TTF layout and advances."""
+
+    def cmap_gids(f):
+        return {cp: f.getGlyphID(name) for cp, name in f.getBestCmap().items()}
+
+    with TTFont(cjk_otf(family)) as source:
+        if (
+            source["head"].unitsPerEm != font["head"].unitsPerEm
+            or len(source.getGlyphOrder()) != len(font.getGlyphOrder())
+            or cmap_gids(source) != cmap_gids(font)
+        ):
+            raise ValueError(f"Incompatible Noto {family} CJK Regular OTF and TTF")
+        outlines = source.getGlyphSet()
+        glyf = font["GLYF"]
+        metrics = font["HMTX"].metrics
+        for cid, name in zip(source.getGlyphOrder(), font.getGlyphOrder(), strict=True):
+            pen = TTGlyphPen(None)
+            # Reverse CFF winding and keep cubics that need multiple quadratics.
+            fit = Cu2QuPen(pen, max_err=1.0, all_quadratic=False)
+            outlines[cid].draw(ReverseContourPen(fit))
+            glyph = pen.glyph(dropImpliedOnCurves=True)
+            glyf[name] = glyph
+            if glyph.numberOfContours:
+                glyph.recalcBounds(glyf)
+                metrics[name] = (metrics[name][0], glyph.xMin)
 
 
 def prepare():
@@ -162,6 +195,9 @@ class NotoMerger(Merger):
 
     def _preMerge(self, font):
         family = Path(font._merger__fontfile).stem.removesuffix("-Regular")
+        # The merger has promoted glyf to GLYF, which can store cubic segments.
+        if family.endswith("CJKjp") and "fvar" not in font:
+            use_cjk_outlines(font, family.removeprefix("Noto").removesuffix("CJKjp"))
         self.copyrights[font["name"].getDebugName(0)] = None
         # e.g. Mono, Display and CJK also claim Latin, Greek and Cyrillic.
         if self.index:

@@ -11,9 +11,11 @@ import os
 from pathlib import Path
 import subprocess
 
-from build import ROOT, TARGETS, family_name, stem, tool
+from build import ROOT, TARGETS, cjk_otf, family_name, stem, tool
 from fontTools import unicodedata
+from fontTools.pens.basePen import NullPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import flagCubic
 from weight_axes import CJK_AXIS
 
 SAMPLES = {
@@ -196,7 +198,7 @@ def check_line_metrics(merged, sources):
 
 
 def verify(target):
-    family, _ = TARGETS[target]
+    family, include_cjk = TARGETS[target]
     path = Path(stem(target) + ".ttf")
     inputs = path.with_suffix(".lst").read_text().splitlines()
     t = TTFont(path, checkChecksums=2)
@@ -225,7 +227,8 @@ def verify(target):
     expected = {}
     uvs = {}
     shared_defaults = {}
-    start = samples = 0
+    start = samples = cubic_glyphs = 0
+    pen = NullPen()
     for src in inputs:
         with TTFont(src) as f:
             assert "fvar" not in f and f["head"].unitsPerEm == 1000
@@ -241,15 +244,28 @@ def verify(target):
                 ):
                     shared_defaults[pair] = gid
                 uvs.setdefault(pair, gid)
-            for i, name in enumerate(f.getGlyphOrder(), start):
-                if t["HMTX"].metrics[order[i]] != f["hmtx"].metrics[name]:
-                    raise ValueError(f"Changed metrics at {src} {name} (gid {i})")
             script = (
                 Path(src).stem.removeprefix("Noto" + family).removesuffix("-Regular")
             )
+            if script == "CJKjp":
+                with TTFont(cjk_otf(family)) as otf:
+                    assert variation_sequences(f) == variation_sequences(otf)
+            for i, name in enumerate(f.getGlyphOrder(), start):
+                advance, lsb = f["hmtx"].metrics[name]
+                if script == "CJKjp":
+                    # The advance comes from the TTF. The bearing follows the
+                    # new outline, whose mixed segments must decode cleanly.
+                    glyph = t["GLYF"][order[i]]
+                    if glyph.numberOfContours:
+                        glyph.draw(pen, t["GLYF"])
+                        lsb = min(x for x, y in glyph.coordinates)
+                        cubic_glyphs += any(flag & flagCubic for flag in glyph.flags)
+                if t["HMTX"].metrics[order[i]] != (advance, lsb):
+                    raise ValueError(f"Changed metrics at {src} {name} (gid {i})")
             samples += compare_shapes(src, path, script, start)
             start += f["maxp"].numGlyphs
     assert start == count
+    assert bool(cubic_glyphs) == include_cjk
     actual = {cp: t.getGlyphID(name) for cp, name in t.getBestCmap().items()}
     assert expected == actual and max(actual.values()) < count
     assert uvs == variation_sequences(t)
@@ -264,6 +280,7 @@ def verify(target):
         file=str(path),
         inputs=len(inputs),
         glyphs=count,
+        cjk_glyphs_with_cubics=cubic_glyphs,
         codepoints=len(actual),
         mapped_above_65535=high,
         variation_sequences=len(uvs),

@@ -54,6 +54,6 @@ def compress(font):
 
 if __name__ == "__main__":
     fonts = json.loads((DIST / "verified.json").read_text())
-    with ProcessPoolExecutor(max_workers=min(6, len(fonts))) as pool:
+    with ProcessPoolExecutor(max_workers=len(fonts)) as pool:
         checksums = list(pool.map(compress, fonts))
     (DIST / "WOFF2-SHA256SUMS").write_text("".join(checksums))

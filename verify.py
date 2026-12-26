@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Verify each rebuilt font using the input manifest, FontTools and HarfBuzz."""
 
-import argparse
 from bisect import bisect_right
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -11,9 +10,10 @@ import os
 from pathlib import Path
 import subprocess
 
-from build import ROOT, TARGETS, cjk_otf, family_name, stem, tool
+from build import ROOT, TARGETS, family_name, source_name, stem, tool
+import varclaudia
 from fontTools import unicodedata
-from fontTools.pens.basePen import NullPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import flagCubic
 from weight_axes import CJK_AXIS
@@ -98,22 +98,6 @@ def sample_languages(script, text):
     return ("und",)
 
 
-def compare_shapes(source, merged, script, start):
-    tested = 0
-    for text in SAMPLES.get(script, ()):
-        for lang in sample_languages(script, text):
-            expected = shape(source, text, lang)
-            actual = shape(merged, text, lang)
-            if not expected or any(not item["g"] for item in expected):
-                raise ValueError(f"Bad sample for {source}: {text}")
-            for item in expected:
-                item["g"] += start
-            if actual != expected:
-                raise ValueError(f"{merged} {text} ({lang})\n{expected=}\n{actual=}")
-            tested += 1
-    return tested
-
-
 def variation_sequences(font, start=0):
     # Format 14 suffices if all non-default variation glyphs fit in 16 bits.
     nominal = font.getBestCmap()
@@ -174,25 +158,24 @@ def check_line_metrics(merged, sources):
     records = axis.BaseScriptList.BaseScriptRecord
     scripts = {r.BaseScriptTag: r.BaseScript for r in records}
     expected = set(coverage)
-    if cjk:
-        assert base.VertAxis == cjk.VertAxis
-        assert axis.BaseTagList == cjk.HorizAxis.BaseTagList
-        for record in cjk.HorizAxis.BaseScriptList.BaseScriptRecord:
-            tag = record.BaseScriptTag
-            expected.add(tag)
-            assert scripts[tag].BaseValues == record.BaseScript.BaseValues, tag
-        if "fvar" in merged:
-            regions = base.VarStore.VarRegionList
-            assert regions.RegionAxisCount == len(merged["fvar"].axes)
-            assert base.VarStore.VarData == cjk.VarStore.VarData
-            tags = list(merged["fvar"].getAxes())
-            original = cjk.VarStore.VarRegionList.Region
-            for region, ref in zip(regions.Region, original, strict=True):
-                for tag, axis in zip(tags, region.VarRegionAxis, strict=True):
-                    if tag == CJK_AXIS:
-                        assert axis == ref.VarRegionAxis[0]
-                    else:
-                        assert axis.StartCoord == axis.PeakCoord == axis.EndCoord == 0
+    assert cjk is not None
+    assert base.VertAxis == cjk.VertAxis
+    assert axis.BaseTagList == cjk.HorizAxis.BaseTagList
+    for record in cjk.HorizAxis.BaseScriptList.BaseScriptRecord:
+        tag = record.BaseScriptTag
+        expected.add(tag)
+        assert scripts[tag].BaseValues == record.BaseScript.BaseValues, tag
+    regions = base.VarStore.VarRegionList
+    assert regions.RegionAxisCount == len(merged["fvar"].axes)
+    assert base.VarStore.VarData == cjk.VarStore.VarData
+    tags = list(merged["fvar"].getAxes())
+    original = cjk.VarStore.VarRegionList.Region
+    for region, ref in zip(regions.Region, original, strict=True):
+        for tag, axis in zip(tags, region.VarRegionAxis, strict=True):
+            if tag == CJK_AXIS:
+                assert axis == ref.VarRegionAxis[0]
+            else:
+                assert axis.StartCoord == axis.PeakCoord == axis.EndCoord == 0
     assert [r.BaseScriptTag for r in records] == sorted(expected)
     for tag in coverage:
         counts = coverage[tag]
@@ -202,118 +185,244 @@ def check_line_metrics(merged, sources):
         assert actual == extents[primary], (tag, sources[primary], actual)
 
 
-def verify(target):
-    family, include_cjk = TARGETS[target]
-    path = Path(stem(target) + ".ttf")
-    inputs = path.with_suffix(".lst").read_text().splitlines()
-    t = TTFont(path, checkChecksums=2)
-    for tag in t.reader.keys():
-        t.reader[tag]  # Checksum validation also for lazily accessed tables.
-    required = {"GLYF", "LOCA", "MAXP", "HMTX", "HHEA"}
-    assert required.issubset(t.keys())
-    assert not (
-        {"fvar", "gvar", "GVAR"} | {tag.lower() for tag in required}
-    ).intersection(t.keys())
-    assert t["head"].unitsPerEm == 1000 and t["OS/2"].usWeightClass == 400
-    check_line_metrics(t, inputs)
-    assert t["name"].getDebugName(1) == family_name(target)
-    assert t["name"].getDebugName(6) == stem(target)
-    for tag, version in (("GSUB", 0x10002), ("GPOS", 0x10002), ("GDEF", 0x10004)):
-        assert t[tag].table.Version == version
-    order = t.getGlyphOrder()
-    count = len(order)
-    assert (
-        count == t["MAXP"].numGlyphs == len(t["GLYF"].glyphs) == len(t["HMTX"].metrics)
-    )
-    offsets = t["LOCA"].locations
-    assert count > 65535 and len(offsets) == count + 1
-    assert offsets[0] == 0 and offsets[-1] == t.reader.tables["GLYF"].length
-    assert all(a <= b for a, b in zip(offsets, offsets[1:]))
-    expected = {}
-    uvs = {}
-    shared_defaults = {}
-    start = samples = cubic_glyphs = 0
-    pen = NullPen()
-    for src in inputs:
-        with TTFont(src) as f:
-            assert "fvar" not in f and f["head"].unitsPerEm == 1000
-            nominal = f.getBestCmap()
-            for cp, name in nominal.items():
-                expected.setdefault(cp, start + f.getGlyphID(name))
-            for pair, gid in variation_sequences(f, start).items():
-                cp, _ = pair
-                if (
-                    pair not in uvs
-                    and gid != expected[cp]
-                    and gid == start + f.getGlyphID(nominal[cp])
-                ):
-                    shared_defaults[pair] = gid
-                uvs.setdefault(pair, gid)
-            script = (
-                Path(src).stem.removeprefix("Noto" + family).removesuffix("-Regular")
+WEIGHTS = (400, 500, 550, 600, 700)
+
+
+def samples(script):
+    for text in SAMPLES.get(script, ()):
+        for lang in sample_languages(script, text):
+            for weight in WEIGHTS:
+                yield text, lang, weight, ()
+    if script == "CJKjp":
+        # Extra spacing lookups activate at the bold end of the axis.
+        for weight in (699, 700):
+            for feature in ("palt", "vpal"):
+                yield "えきけこごさざすせぜそぞ", "ja", weight, (
+                    "--features=" + feature,
+                )
+
+
+def check_weight_curves(merged, sources):
+    # Allow one F2DOT14 unit for rounding the normalized coordinate and
+    # its avar 2 adjustment. Each source must match one entire output curve.
+    locations = [{"wght": weight} for weight in range(400, 701)]
+    actual = [merged.normalizeLocation(loc) for loc in locations]
+    tags = set(merged["fvar"].getAxes())
+    matched = set()
+    components = set()
+    for path in sources:
+        with TTFont(path, lazy=True) as source:
+            if "fvar" not in source:
+                continue
+            if "VARC" in source:
+                for axis in source["fvar"].axes[1:]:
+                    tag = axis.axisTag
+                    assert merged["fvar"].getAxes()[tag] == (-1, 0, 1)
+                    assert all(pos.get(tag, 0) == 0 for pos in actual)
+                    components.add(tag)
+            expected = [source.normalizeLocation(loc)["wght"] for loc in locations]
+        matches = {
+            tag
+            for tag in tags
+            if all(
+                abs(pos.get(tag, 0) - value) <= 1 / 16384
+                for pos, value in zip(actual, expected)
             )
+        }
+        assert matches, path
+        if "CJKjp" in path:
+            assert "CJKW" in matches
+        matched.update(matches)
+    assert matched == tags - components
+
+
+def check_cjk(merged, source, start):
+    """Compare every CJK glyph, variation tuple and VARC component by ID."""
+    order = merged.getGlyphOrder()
+    cubic = 0
+    for i, old in enumerate(source.getGlyphOrder(), start):
+        name = order[i]
+        assert merged["HMTX"][name] == source["HMTX"][old], old
+        glyph = merged["GLYF"][name]
+        assert glyph == source["GLYF"][old], old
+        if glyph.numberOfContours:
+            cubic += flagCubic in glyph.flags
+        original = source["GVAR"].variations[old]
+        for variation in original:
+            if "wght" in variation.axes:
+                variation.axes["CJKW"] = variation.axes.pop("wght")
+        assert merged["GVAR"].variations[name] == original, old
+    assert cubic > 0
+
+    before, after = source["VARC"].table, merged["VARC"].table
+    assert before.MultiVarStore is after.MultiVarStore is None
+    assert before.ConditionList is after.ConditionList is None
+    original = list(source["fvar"].getAxes())
+    axes = list(merged["fvar"].getAxes())
+    for old, new in zip(
+        before.AxisIndicesList.Item, after.AxisIndicesList.Item, strict=True
+    ):
+        assert [original[i] for i in old] == [axes[i] for i in new]
+
+    def renamed(glyph):
+        return order[source.getGlyphID(glyph) + start]
+
+    assert list(map(renamed, before.Coverage.glyphs)) == after.Coverage.glyphs
+    for old, new in zip(
+        before.VarCompositeGlyphs.VarCompositeGlyph,
+        after.VarCompositeGlyphs.VarCompositeGlyph,
+        strict=True,
+    ):
+        # Compile with the same glyph IDs so 16/24-bit ID flags agree.
+        for component in old.components:
+            component.glyphName = renamed(component.glyphName)
+        assert old.compile(merged) == new.compile(merged)
+    return cubic, len(after.Coverage.glyphs)
+
+
+def check_default_composites(src, dst, start, expected, actual):
+    # At 400 the CJK coordinate is nonzero, so HarfBuzz computes transformed
+    # composite bounds instead of using the stored integer box. Compare the
+    # actual paths in addition to shaping and allow one unit per edge.
+    def path(font, glyph):
+        gs = font.getGlyphSet(location={"wght": 400})
+        pen = DecomposingRecordingPen(gs)
+        gs[font.getGlyphName(glyph)].draw(pen)
+        return pen.value
+
+    with TTFont(src) as source, TTFont(dst) as merged:
+        for a, b in zip(expected, actual, strict=True):
+            if a == b:
+                continue
+            assert path(source, a["g"] - start) == path(merged, b["g"])
+            for origin, size in (("xb", "w"), ("yb", "h")):
+                offset = a.pop(origin) - b.pop(origin)
+                assert abs(offset) <= 1
+                assert abs(offset + a.pop(size) - b.pop(size)) <= 1
+
+
+def check(target):
+    font = Path(stem(target) + ".ttf")
+    family = TARGETS[target]
+    sources = font.with_suffix(".lst").read_text().splitlines()
+    start = tests = variable_inputs = cubic = varc = 0
+    with TTFont(font, checkChecksums=2) as merged:
+        for tag in merged.reader.keys():
+            merged.reader[tag]
+        required = {"GLYF", "LOCA", "MAXP", "HMTX", "HHEA", "GVAR", "HVAR", "VARC"}
+        assert required.issubset(merged.keys())
+        assert not {tag.lower() for tag in required}.intersection(merged.keys())
+        assert merged["head"].unitsPerEm == 1000 and merged["OS/2"].usWeightClass == 400
+        for tag, version in (("GSUB", 0x10002), ("GPOS", 0x10002), ("GDEF", 0x10004)):
+            assert merged[tag].table.Version == version
+        check_line_metrics(merged, sources)
+        count = merged["MAXP"].numGlyphs
+        assert (
+            count
+            == len(merged.getGlyphOrder())
+            == len(merged["GLYF"].glyphs)
+            == len(merged["HMTX"].metrics)
+        )
+        offsets = merged["LOCA"].locations
+        assert count > 65535 and len(offsets) == count + 1
+        assert offsets[0] == 0 and offsets[-1] == merged.reader.tables["GLYF"].length
+        assert all(a <= b for a, b in zip(offsets, offsets[1:]))
+        axes = merged["fvar"].axes
+        assert all(a.flags & 1 for a in axes[1:])
+        assert not axes[0].flags & 1
+        assert merged["name"].getDebugName(1) == family_name(target)
+        assert merged["name"].getDebugName(6) == font.stem
+        axis = axes[0]
+        assert axis.axisTag == "wght" and (
+            axis.minValue,
+            axis.defaultValue,
+            axis.maxValue,
+        ) == (400, 400, 700)
+        assert CJK_AXIS in merged["fvar"].getAxes()
+        assert merged["avar"].majorVersion == 2
+        check_weight_curves(merged, sources)
+        mappings = {cp: merged.getGlyphID(g) for cp, g in merged.getBestCmap().items()}
+        sequences = variation_sequences(merged)
+    expected_map = {}
+    expected_sequences = {}
+    shared_defaults = {}
+    for src in sources:
+        script = source_name(src).removeprefix("Noto" + family)
+        if script == "CJKjp":
+            assert Path(src) == varclaudia.source(family)
+        for text, lang, weight, features in samples(script):
+            opts = [f"--variations=wght={weight}", *features]
+            opts.append("--show-extents")
+            expected = shape(src, text, lang, *opts)
+            actual = shape(font, text, lang, *opts)
+            assert expected and all(item["g"] for item in expected), (src, text)
+            for item in expected:
+                item["g"] += start
+            if script == "Hentaigana" and weight == 400 and actual != expected:
+                check_default_composites(src, font, start, expected, actual)
+            if actual != expected:
+                raise ValueError((src, weight, lang, text, features, expected, actual))
+            tests += 1
+        with TTFont(src) as f:
             if script == "CJKjp":
-                with TTFont(cjk_otf(family)) as otf:
-                    assert variation_sequences(f) == variation_sequences(otf)
-            for i, name in enumerate(f.getGlyphOrder(), start):
-                advance, lsb = f["hmtx"].metrics[name]
-                if script == "CJKjp":
-                    # The advance comes from the TTF. The bearing follows the
-                    # new outline, whose mixed segments must decode cleanly.
-                    glyph = t["GLYF"][order[i]]
-                    if glyph.numberOfContours:
-                        glyph.draw(pen, t["GLYF"])
-                        lsb = min(x for x, y in glyph.coordinates)
-                        cubic_glyphs += any(flag & flagCubic for flag in glyph.flags)
-                if t["HMTX"].metrics[order[i]] != (advance, lsb):
-                    raise ValueError(f"Changed metrics at {src} {name} (gid {i})")
-            samples += compare_shapes(src, path, script, start)
-            start += f["maxp"].numGlyphs
+                with TTFont(font) as output:
+                    cubic, varc = check_cjk(output, f, start)
+            variable_inputs += "fvar" in f
+            for cp, name in f.getBestCmap().items():
+                expected_map.setdefault(cp, start + f.getGlyphID(name))
+            for key, gid in variation_sequences(f, start).items():
+                cp, vs = key
+                if (
+                    key not in expected_sequences
+                    and gid != expected_map[cp]
+                    and gid == start + f.getGlyphID(f.getBestCmap()[cp])
+                ):
+                    shared_defaults[key] = gid
+                expected_sequences.setdefault(key, gid)
+            start += (f.get("MAXP") or f["maxp"]).numGlyphs
     assert start == count
-    assert bool(cubic_glyphs) == include_cjk
-    actual = {cp: t.getGlyphID(name) for cp, name in t.getBestCmap().items()}
-    assert expected == actual and max(actual.values()) < count
-    assert uvs == variation_sequences(t)
-    # Explicitly test sequences sharing a character with another input.
+    assert cubic > 0 and varc > 0
+    assert mappings == expected_map
+    assert sequences == expected_sequences
+    # Check actual outline or metric changes above the 16-bit boundary.
+    high_glyphs = [("السَّلَامُ", "ar")] if target == "serif" else [("தமிழ்", "ta")]
+    high_glyphs.append(("骨", "ja"))
+    for text, lang in high_glyphs:
+        normal, bold = [
+            shape(font, text, lang, "--show-extents", f"--variations=wght={w}")
+            for w in (400, 700)
+        ]
+        assert all(g["g"] > 65535 for g in normal)
+        assert normal != bold
     for (cp, vs), gid in shared_defaults.items():
-        row = shape(path, chr(cp) + chr(vs), "und", "--features=-locl")
-        assert [g["g"] for g in row] == [gid], (path, cp, vs, gid, row)
-    high = sum(gid >= 65536 for gid in actual.values())
-    assert high > 0 and samples > 0
-    subprocess.run([tool("hb-draw-all"), path, "ot"], check=True)
+        row = shape(font, chr(cp) + chr(vs), "und", "--features=-locl")
+        assert [g["g"] for g in row] == [gid], (font, cp, vs, gid, row)
+    subprocess.run(
+        [tool("hb-draw-all"), font, "ot"], check=True, stdout=subprocess.DEVNULL
+    )
     return dict(
-        file=str(path),
-        inputs=len(inputs),
-        glyphs=count,
-        cjk_glyphs_with_cubics=cubic_glyphs,
-        codepoints=len(actual),
-        mapped_above_65535=high,
-        variation_sequences=len(uvs),
-        shaping_comparisons=samples,
+        file=str(font),
         shared_defaults_checked_without_locl=len(shared_defaults),
-        bytes=path.stat().st_size,
-        sha256=sha256(path.read_bytes()).hexdigest(),
+        inputs=len(sources),
+        variable_inputs=variable_inputs,
+        glyphs=count,
+        cjk_glyphs_with_cubics=cubic,
+        varc_glyphs=varc,
+        codepoints=len(mappings),
+        mapped_above_65535=sum(gid > 65535 for gid in mappings.values()),
+        variation_sequences=len(sequences),
+        shaping_comparisons=tests,
+        bytes=font.stat().st_size,
+        sha256=sha256(font.read_bytes()).hexdigest(),
     )
 
 
 if __name__ == "__main__":
-    os.chdir(ROOT)
     if not __debug__:
         raise SystemExit("Run without -O so all assertions are checked.")
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--all",
-        action="store_true",
-        help="Also check variable fonts and write verified.json",
-    )
-    args = parser.parse_args()
+    os.chdir(ROOT)
     with ProcessPoolExecutor(max_workers=len(TARGETS)) as pool:
-        results = list(pool.map(verify, TARGETS))
-        if args.all:
-            from check_variable import check
-
-            results.extend(pool.map(check, TARGETS))
+        results = list(pool.map(check, TARGETS))
     report = json.dumps(results, indent=2)
     print(report)
-    if args.all:
-        Path("verified.json").write_text(report + "\n")
+    Path("verified.json").write_text(report + "\n")

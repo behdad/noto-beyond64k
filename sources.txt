@@ -1,5 +1,4 @@
 https://github.com/notofonts/notofonts.github.io.git 1409e184a48efb0d93ce4513f9ae5b4e07716afd
-https://github.com/notofonts/noto-cjk.git f8d157532fbfaeda587e826d4cd5b21a49186f7c
 https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.3.0
 FontTools 4.69.2.dev0
 FontTools revision d6c5e83bfd2115ac099325bf0428d0247ce3d445

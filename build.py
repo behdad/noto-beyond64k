@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build static Beyond64K fonts from the sparse checkouts made by fetch.sh."""
+"""Build Noto Beyond64K variable fonts with CJK from the inputs fetched by fetch.sh."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
@@ -16,23 +16,33 @@ HB = Path(os.environ.get("HB_BIN", Path.home() / "harfbuzz/build/util"))
 sys.path.insert(0, str(FT / "Lib"))
 
 import fontTools
+import cjk_variable
 import varclaudia
+import weight_axes
 from fontTools.merge import Merger, Options
-from fontTools.pens.cu2quPen import Cu2QuPen
-from fontTools.pens.reverseContourPen import ReverseContourPen
-from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
 from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables.otBase import OverflowErrorRecord
 
-# Both Sans builds share the same glyph order up to the CJK glyphs.
-TARGETS = {
-    "sans": ("Sans", True),
-    "serif": ("Serif", True),
-    "sans-no-cjk": ("Sans", False),
-}
-DROP = ["vhea", "vmtx", "VHEA", "VMTX", "MATH", "STAT", "meta"]
+TARGETS = {"sans": "Sans", "serif": "Serif"}
+WEIGHT = {"wght": (400, 400, 700)}
+LINEAR = {-1: -1, 0: 0, 1: 1}
+
+
+DROP = [
+    "vhea",
+    "vmtx",
+    "VHEA",
+    "VMTX",
+    "MATH",
+    "meta",
+    "VORG",
+    "VVAR",
+    "MVAR",
+    "prep",
+    "gasp",
+]
 
 
 def git(repo, *args):
@@ -44,12 +54,22 @@ def tool(name):
 
 
 def family_name(target):
-    family, cjk = TARGETS[target]
-    return f"Noto {family} Beyond64K" + ("" if cjk else " No CJK")
+    return f"Noto {TARGETS[target]} Beyond64K"
 
 
 def stem(target):
-    return family_name(target).replace(" ", "") + "-Regular"
+    return family_name(target).replace(" ", "")
+
+
+def source_name(path):
+    """Recover the Noto family name from any of the input file conventions."""
+    name = Path(path).stem
+    if name.endswith("-UI-VF"):
+        return name.removesuffix("-UI-VF") + "UI"
+    for suffix in ("-Regular", "[wght]", "-Variable", "-VARClaudia-VF"):
+        if name.endswith(suffix):
+            return name.removesuffix(suffix)
+    raise ValueError(f"Unrecognized Noto input: {path}")
 
 
 def subset_variations(vf, dest, location, *options):
@@ -72,105 +92,46 @@ def subset_variations(vf, dest, location, *options):
     )
 
 
-def cjk_otf(family):
-    return Path("cjk") / family / "OTF/Japanese" / f"Noto{family}CJKjp-Regular.otf"
-
-
-def cjk_regular(family):
-    name = f"Noto{family}CJKjp"
-    root = Path("cjk") / family
-    vf = root / "Variable/TTF" / (name + "-VF.ttf")
-    otf = cjk_otf(family)
-    dest = Path("regular") / (name + "-Regular.ttf")
-    subset_variations(vf, dest, "wght=400")
-    with TTFont(dest) as static, TTFont(otf) as reference, TTFont(vf) as source:
-        if not (
-            static["maxp"].numGlyphs == source["maxp"].numGlyphs
-            and static.getBestCmap().keys() == source.getBestCmap().keys()
-        ):
-            raise ValueError(f"{name} lost coverage during instancing")
-        # hb-subset retains Thin/ExtraLight names from the default master.
-        static["name"] = reference["name"]
-        static["OS/2"].fsSelection = reference["OS/2"].fsSelection
-        if "STAT" in static:
-            del static["STAT"]
-        static.save(dest)
-    return dest
-
-
-def use_cjk_outlines(font, family):
-    """Fit the Regular CFF outlines into GLYF, keeping the TTF layout and advances."""
-
-    def cmap_gids(f):
-        return {cp: f.getGlyphID(name) for cp, name in f.getBestCmap().items()}
-
-    with TTFont(cjk_otf(family)) as source:
-        if (
-            source["head"].unitsPerEm != font["head"].unitsPerEm
-            or len(source.getGlyphOrder()) != len(font.getGlyphOrder())
-            or cmap_gids(source) != cmap_gids(font)
-        ):
-            raise ValueError(f"Incompatible Noto {family} CJK Regular OTF and TTF")
-        outlines = source.getGlyphSet()
-        glyf = font["GLYF"]
-        metrics = font["HMTX"].metrics
-        for cid, name in zip(source.getGlyphOrder(), font.getGlyphOrder(), strict=True):
-            pen = TTGlyphPen(None)
-            # Reverse CFF winding and keep cubics that need multiple quadratics.
-            fit = Cu2QuPen(pen, max_err=1.0, all_quadratic=False)
-            outlines[cid].draw(ReverseContourPen(fit))
-            glyph = pen.glyph(dropImpliedOnCurves=True)
-            glyf[name] = glyph
-            if glyph.numberOfContours:
-                glyph.recalcBounds(glyf)
-                metrics[name] = (metrics[name][0], glyph.xMin)
-
-
-def prepare():
+def prepare(family):
+    """Use the Regular sources to establish which families to include and in what order."""
     regular = Path("regular")
-    regular.mkdir(exist_ok=True)
-    Path("logs").mkdir(exist_ok=True)
     files = sorted(
-        Path("upstream/fonts").glob("*/unhinted/ttf/*-Regular.ttf"),
+        Path("upstream/fonts").glob(
+            f"Noto{family}*/unhinted/ttf/Noto{family}*-Regular.ttf"
+        ),
         key=lambda p: p.name,
     )
-    families = {"Sans": [], "Serif": []}
+    if not files or files[0].name != f"Noto{family}-Regular.ttf":
+        raise ValueError(f"Missing base Noto {family} Regular")
+    inputs = []
     for path in files:
-        for family, inputs in families.items():
-            if not path.name.startswith("Noto" + family) or path.name.endswith(
-                "Test-Regular.ttf"
-            ):
-                continue
-            with TTFont(path) as f:
-                if f["head"].unitsPerEm != 1000:
-                    print(
-                        f"Scaling {path.name} from {f['head'].unitsPerEm} to 1000 UPEM"
-                    )
-                    scale_upem(f, 1000)
-                    path = regular / path.name
-                    f.save(path)
-            inputs.append(path)
-    for target, (family, include_cjk) in TARGETS.items():
-        inputs = list(families[family])
-        if not inputs or inputs[0].name != f"Noto{family}-Regular.ttf":
-            raise ValueError(f"Missing base Noto {family} Regular")
-        if include_cjk:
-            inputs.append(cjk_regular(family))
-        if family == "Serif":
-            # Keep existing glyph IDs stable and exercise Arabic shaping above 64K.
-            inputs.append(
-                Path("upstream/fonts/NotoNaskhArabic/unhinted/ttf")
-                / "NotoNaskhArabic-Regular.ttf"
+        if path.name.endswith("Test-Regular.ttf"):
+            continue
+        with TTFont(path) as f:
+            if f["head"].unitsPerEm != 1000:
+                print(f"Scaling {path.name} from {f['head'].unitsPerEm} to 1000 UPEM")
+                scale_upem(f, 1000)
+                path = regular / path.name
+                f.save(path)
+        inputs.append(path)
+    inputs.append(varclaudia.source(family))
+    if family == "Serif":
+        # Keep the Arabic glyphs above the 16-bit boundary.
+        inputs.append(
+            Path(
+                "upstream/fonts/NotoNaskhArabic/unhinted/ttf/NotoNaskhArabic-Regular.ttf"
             )
-        Path(stem(target) + ".lst").write_text("".join(f"{p}\n" for p in inputs))
-    print(f"Found {len(files)} upstream Regular TTFs", flush=True)
+        )
+    return inputs
+
+
+def write_sources():
     with open("sources.txt", "w") as out:
-        for repo in ("upstream", "cjk"):
-            print(
-                git(repo, "remote", "get-url", "origin"),
-                git(repo, "rev-parse", "HEAD"),
-                file=out,
-            )
+        print(
+            git("upstream", "remote", "get-url", "origin"),
+            git("upstream", "rev-parse", "HEAD"),
+            file=out,
+        )
         print(f"{varclaudia.URL}/tag/{varclaudia.RELEASE}", file=out)
         print("FontTools", fontTools.__version__, file=out)
         if (FT / ".git").exists():
@@ -187,19 +148,111 @@ def prepare():
         print("SOURCE_DATE_EPOCH", os.environ["SOURCE_DATE_EPOCH"], file=out)
 
 
-class NotoMerger(Merger):
-    """Retain all glyphs but keep secondary designs from taking over a script."""
+def rebase(path, family):
+    """Keep the default width and restrict weight to Regular through Bold."""
+    dest = Path("regular") / (family + "-Variable.ttf")
+    dest.parent.mkdir(exist_ok=True)
+    with TTFont(path) as src:
+        axes = src["fvar"].getAxes()
+        location = "wght=400:400:700"
+        if "wdth" in axes:
+            location += ",wdth=drop"
+        subset_variations(path, dest, location, "--notdef-outline")
+        with TTFont(dest) as f:
+            if f["fvar"].getAxes() != WEIGHT:
+                raise ValueError(f"Unexpected weight range after rebasing {path}")
+            if (
+                f["maxp"].numGlyphs != src["maxp"].numGlyphs
+                or f.getBestCmap().keys() != src.getBestCmap().keys()
+            ):
+                raise ValueError(f"Coverage changed while rebasing {path}")
+    return dest
 
-    def __init__(self):
+
+def candidate(family, target):
+    design = TARGETS[target]
+    folder = Path("upstream/fonts") / family.removesuffix("UI")
+    file = (
+        family[:-2] + "-UI-VF.ttf" if family.endswith("UI") else family + "[wght].ttf"
+    )
+    vf = folder / "unhinted/slim-variable-ttf" / file
+    if not vf.exists():
+        if family in ("Noto" + design, "NotoNaskhArabic"):
+            raise FileNotFoundError(f"Fetch {vf} with ./fetch.sh first")
+        return None
+    if family in ("NotoSerifDisplay", "NotoSerifMyanmar", "NotoSerifOriya"):
+        return rebase(vf, family)
+    return vf
+
+
+def select_inputs(regular, target):
+    """Use variable sources when their weight curves can be shared."""
+    selected = list(regular)
+    tags = [None] * len(regular)
+    curves = {}
+    for i, path in enumerate(regular):
+        family = source_name(path)
+        vf = path if family.endswith("CJKjp") else candidate(family, target)
+        if vf is None:
+            continue
+        with TTFont(vf) as f:
+            if family.endswith("CJKjp"):
+                cjk_variable.add_axes(f, curves, weight_axes.CJK_AXIS)
+                tags[i] = weight_axes.CJK_AXIS
+                selected[i] = vf
+                continue
+            if (
+                f["fvar"].getAxes() != WEIGHT
+                or "avar" in f
+                and f["avar"].majorVersion != 1
+                or any(
+                    tag in f and getattr(f[tag].table, "FeatureVariations", None)
+                    for tag in ("GSUB", "GPOS")
+                )
+            ):
+                continue
+            curve = f["avar"].segments["wght"] if "avar" in f else LINEAR
+        if not i:
+            curves["wght"] = curve
+        tag = next((t for t, mapping in curves.items() if mapping == curve), None)
+        if not tag:
+            if target != "serif":
+                continue
+            tag = f"WGT{len(curves)}"
+        curves[tag] = curve
+        tags[i] = tag
+        selected[i] = vf
+    if not tags[0] or weight_axes.CJK_AXIS not in curves:
+        raise ValueError("Missing variable base font or CJK source")
+    return selected, tags, curves
+
+
+class NotoMerger(Merger):
+    """Keep each script’s primary design and share weight across sources."""
+
+    def __init__(self, target, tags, curves):
         super().__init__(Options(drop_tables=DROP))
         self.copyrights = {}
         self.index = 0
+        self.target = target
+        self.tags = tags
+        self.curves = curves
 
     def _preMerge(self, font):
-        family = Path(font._merger__fontfile).stem.removesuffix("-Regular")
-        # The merger has promoted glyf to GLYF, which can store cubic segments.
-        if family.endswith("CJKjp") and "fvar" not in font:
-            use_cjk_outlines(font, family.removeprefix("Noto").removesuffix("CJKjp"))
+        family = source_name(font._merger__fontfile)
+        tag = self.tags[self.index]
+        if tag == weight_axes.CJK_AXIS:
+            self.varc = cjk_variable.take_varc(font, list(self.curves))
+            self.spacing = weight_axes.ConditionalSpacing(
+                font["GPOS"].table, list(self.curves).index(tag)
+            )
+        if tag:
+            weight_axes.project(font, tag, self.curves)
+            if self.index == 0:
+                weight_axes.share_weight(font, self.curves)
+                self.axes = font["fvar"], font["avar"]
+            else:
+                font["fvar"], font["avar"] = self.axes
         self.copyrights[font["name"].getDebugName(0)] = None
         # e.g. Mono, Display and CJK also claim Latin, Greek and Cyrillic.
         if self.index:
@@ -241,13 +294,27 @@ class NotoMerger(Merger):
         self.index += 1
         super()._preMerge(font)
 
+    def _postMerge(self, f):
+        super()._postMerge(f)
+        f["VARC"] = self.varc
+        self.spacing.restore(f["GPOS"].table)
+        name = stem(self.target)
+        for i in f["fvar"].instances:
+            if i.postscriptNameID != 0xFFFF:
+                suffix = f["name"].getDebugName(i.subfamilyNameID).replace(" ", "")
+                f["name"].setName(name + "-" + suffix, i.postscriptNameID, 3, 1, 0x409)
+        f["name"].setName(name, 25, 3, 1, 0x409)
+
 
 def build(target):
     name = stem(target)
     logging.basicConfig(filename=f"logs/{name}.log", filemode="w", force=True)
-    inputs = Path(name + ".lst").read_text().splitlines()
-    merger = NotoMerger()
-    font = merger.merge(inputs)
+    inputs, tags, curves = select_inputs(prepare(TARGETS[target]), target)
+    Path(name + ".lst").write_text("".join(f"{p}\n" for p in inputs))
+    merger = NotoMerger(target, tags, curves)
+    font = merger.merge([str(p) for p in inputs])
+    # Preserve the source bounds and the origin relative to the left bearing.
+    font.recalcBBoxes = False
     return save(merger, font, name, family_name(target), len(inputs))
 
 
@@ -276,11 +343,7 @@ def save(merger, font, name, family, input_count):
         4: family + " Regular",
         5: f"Version 1.000; experimental merge {revision}",
         6: name,
-        10: (
-            "Experimental Beyond64K merge of Noto variable and Regular fonts."
-            if "fvar" in font
-            else "Experimental Beyond64K merge of Noto Regular fonts."
-        ),
+        10: "Experimental Beyond64K merge of Noto variable and Regular fonts.",
     }.items():
         font["name"].setName(value, key, 3, 1, 0x409)
 
@@ -293,14 +356,14 @@ def save(merger, font, name, family, input_count):
 if __name__ == "__main__":
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--only", choices=TARGETS, help="Build just one of the three outputs"
-    )
+    parser.add_argument("--only", choices=TARGETS, help="Build only one family")
     args = parser.parse_args()
     os.environ.setdefault(
         "SOURCE_DATE_EPOCH", git("upstream", "log", "-1", "--format=%ct")
     )
-    prepare()
+    Path("regular").mkdir(exist_ok=True)
+    Path("logs").mkdir(exist_ok=True)
+    write_sources()
     targets = [args.only] if args.only else list(TARGETS)
     with ProcessPoolExecutor(max_workers=len(targets)) as pool:
         for result in pool.map(build, targets):

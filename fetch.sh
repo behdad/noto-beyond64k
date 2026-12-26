@@ -25,9 +25,5 @@ fetch_fonts upstream notofonts/notofonts.github.io \
     '!/fonts/NotoSerifTest/unhinted/slim-variable-ttf/*.ttf' \
     '!/fonts/*/unhinted/slim-variable-ttf/*Italic*.ttf' \
     '/megamerge/README.md' '/megamerge/megamerge.py' '/state.json' '/fontrepos.json'
-fetch_fonts cjk notofonts/noto-cjk \
-    '/*/Variable/TTF/Noto*CJKjp-VF.ttf' \
-    '/*/OTF/Japanese/Noto*CJKjp-Regular.otf' \
-    '/*/LICENSE' '/*/README*' '/README.md'
 
 python3 varclaudia.py

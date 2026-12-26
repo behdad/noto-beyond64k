@@ -146,12 +146,13 @@ for (const isVariable of [true, false]) {
   group.label = isVariable ? "Variable · 400–700" : "Static · 400";
   for (const [id, font] of fonts.entries()) {
     if (variable(font) !== isVariable) continue;
-    const name = (serif(font) ? "Serif" : "Sans") + (cjk(font) ? "" : " without CJK");
-    group.append(new Option(name + (isVariable ? " VF" : " Regular") + " · " + mib(font), id));
+    const name = (serif(font) ? "Serif" : "Sans") + (isVariable ? " VF" : " Regular");
+    const coverage = cjk(font) ? "with CJK" : "without CJK";
+    group.append(new Option(`${name} ${coverage} · ${mib(font)}`, id));
   }
   if (group.children.length) menu.append(group);
 }
-const initial = fonts.findIndex(font => variable(font) && !cjk(font));
+const initial = fonts.findIndex(font => variable(font) && serif(font) && cjk(font));
 if (initial >= 0) menu.value = initial;
 menu.onchange = selectFont;
 get("language").value = get("custom").lang;

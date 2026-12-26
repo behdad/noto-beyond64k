@@ -18,7 +18,7 @@ For release assets, pass `--tag TAG` to link to that release. Use
 the SHA-256 hashes before copying the fonts. It reads `verified.json` and
 `OFL.txt` from the source directory. If `WOFF2-SHA256SUMS` is present, all
 the listed fonts must be available as WOFF2. The browser requests only
-the selected font, starting with variable Sans without CJK when available.
+the selected font, starting with variable Serif with CJK when available.
 
 For live text, use a custom Chromium build with the changes in
 [CL 9046265](https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1)

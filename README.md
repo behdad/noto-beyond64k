@@ -8,8 +8,8 @@
 > and the Skia, PDFium and OTS patches listed there. The CL alone won’t build
 > with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
 >
-> Opening the specimen downloads **6.0 MiB** of WOFF2 for variable Sans without CJK.
-> Each new font you select downloads another **5.3–24.6 MiB**.
+> Opening the specimen downloads **24.6 MiB** of WOFF2 for variable Serif with CJK.
+> Each new font you select downloads another **5.3–19.6 MiB**.
 
 These experimental Noto fonts test 24-bit glyph IDs in horizontal text.
 [Download all six fonts as TTF or WOFF2](https://github.com/behdad/noto-beyond64k/releases/latest)

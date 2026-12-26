@@ -2,6 +2,8 @@
 """Verify each rebuilt font using the input manifest, FontTools and HarfBuzz."""
 
 import argparse
+from bisect import bisect_right
+from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
 import json
@@ -10,6 +12,7 @@ from pathlib import Path
 import subprocess
 
 from build import ROOT, TARGETS, family_name, stem, tool
+from fontTools import unicodedata
 from fontTools.ttLib import TTFont
 
 SAMPLES = {
@@ -127,13 +130,45 @@ def check_line_metrics(merged, sources):
         for field in ("sTypoAscender", "sTypoDescender", "sTypoLineGap"):
             assert getattr(merged["OS/2"], field) == getattr(base["OS/2"], field), field
 
+    # Find the source of each mapped glyph independently of the build, by
+    # looking up its final glyph ID in the concatenated glyph ranges.
+    ends = []
+    extents = []
+    coverage = defaultdict(Counter)
     ascent = descent = 0
-    for path in sources:
+    for index, path in enumerate(sources):
         with TTFont(path, lazy=True) as source:
-            ascent = max(ascent, source["OS/2"].usWinAscent)
-            descent = max(descent, source["OS/2"].usWinDescent)
+            os2, hhea = source["OS/2"], source["hhea"]
+            ascent = max(ascent, os2.usWinAscent)
+            descent = max(descent, os2.usWinDescent)
+            ends.append((ends[-1] if ends else 0) + source["maxp"].numGlyphs)
+            if os2.fsSelection & (1 << 7):
+                assert os2.sTypoLineGap == 0, path
+                extents.append((os2.sTypoAscender, os2.sTypoDescender))
+            else:
+                assert hhea.lineGap == 0, path
+                extents.append((hhea.ascent, hhea.descent))
+            if "MATH" in source:
+                coverage["math"][index] = 1
     assert merged["OS/2"].usWinAscent == ascent
     assert merged["OS/2"].usWinDescent == descent
+
+    for cp, glyph in merged.getBestCmap().items():
+        index = bisect_right(ends, merged.getGlyphID(glyph))
+        for tag in unicodedata.ot_tags_from_script(unicodedata.script(chr(cp))):
+            if tag != "DFLT":
+                coverage[tag][index] += 1
+    axis = merged["BASE"].table.HorizAxis
+    assert axis.BaseTagList is None
+    records = axis.BaseScriptList.BaseScriptRecord
+    assert [r.BaseScriptTag for r in records] == sorted(coverage)
+    for record in records:
+        tag = record.BaseScriptTag
+        counts = coverage[tag]
+        primary = max(counts, key=lambda i: (counts[i], -i))
+        limits = record.BaseScript.DefaultMinMax
+        actual = limits.MaxCoord.Coordinate, limits.MinCoord.Coordinate
+        assert actual == extents[primary], (tag, sources[primary], actual)
 
 
 def verify(target):

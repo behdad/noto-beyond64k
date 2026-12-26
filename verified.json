@@ -8,8 +8,8 @@
     "variation_sequences": 14838,
     "shaping_comparisons": 81,
     "shared_defaults_checked_without_locl": 8,
-    "bytes": 40732252,
-    "sha256": "8b6833b9f1c7380675a85e61f1edf31fadd2f7669f629ca0c0430ee3aeade411"
+    "bytes": 40734508,
+    "sha256": "f7b5888e0458cf833c469da2c7adfd1d368e3f2687150e51c35f14faa0cd5765"
   },
   {
     "file": "NotoSerifBeyond64K-Regular.ttf",
@@ -20,8 +20,8 @@
     "variation_sequences": 14787,
     "shaping_comparisons": 86,
     "shared_defaults_checked_without_locl": 9,
-    "bytes": 43526700,
-    "sha256": "91de14f919701b1421e195a12dad9444fc9a89527e135ffd1a659a29dde53a08"
+    "bytes": 43527608,
+    "sha256": "0186704cbd9cfdda1c531bba34eafea0aad6f29150b2ec0e7379995027cd1cbb"
   },
   {
     "file": "NotoSansBeyond64KNoCJK-Regular.ttf",
@@ -32,8 +32,8 @@
     "variation_sequences": 51,
     "shaping_comparisons": 67,
     "shared_defaults_checked_without_locl": 0,
-    "bytes": 19261436,
-    "sha256": "620c93a8954c6315f7eb5da04e0f313b5ccbada7c16d56025e6bb63a4042ceec"
+    "bytes": 19263680,
+    "sha256": "44ceacf095a93df9194c9ab85a3cf01c27dc5311132385c8b5172a1cde8693f4"
   },
   {
     "file": "NotoSansBeyond64KVariableCJK.ttf",
@@ -44,8 +44,8 @@
     "mapped_above_65535": 50205,
     "variation_sequences": 14838,
     "shaping_comparisons": 409,
-    "bytes": 58347572,
-    "sha256": "e69637f8b6bfdc57aeda554d31038cfa830f6dcfaabc3e6b758311278325d400"
+    "bytes": 58349828,
+    "sha256": "acfef563e7a07ee5d25ecb54bf3c7bae725aff3cded4c4999d2528dd655a64f9"
   },
   {
     "file": "NotoSerifBeyond64KVariable.ttf",
@@ -56,8 +56,8 @@
     "mapped_above_65535": 26624,
     "variation_sequences": 14787,
     "shaping_comparisons": 434,
-    "bytes": 71657168,
-    "sha256": "64a80a6c1fe8adb62f98c096451b6674906e9f60fc7832ed89c44fe1cd3e189a"
+    "bytes": 71658076,
+    "sha256": "816a80fcb8e12e4d9544e39873096b9a26831948a0c96d23d012dd80c2c5e262"
   },
   {
     "file": "NotoSansBeyond64KVariable.ttf",
@@ -68,7 +68,7 @@
     "mapped_above_65535": 6731,
     "variation_sequences": 51,
     "shaping_comparisons": 335,
-    "bytes": 22108000,
-    "sha256": "f90e43f8f7f6d2fc106661b6fc5e523e4d5d0607f2de224d05a9715ff0d1b65d"
+    "bytes": 22110244,
+    "sha256": "0f31649b04b042485ee7c08375382fb66e06f51c4dc18fe94967dd225207b05d"
   }
 ]

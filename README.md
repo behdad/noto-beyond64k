@@ -9,7 +9,7 @@
 > with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
 >
 > Opening the specimen downloads **6.0 MiB** of WOFF2 for variable Sans without CJK.
-> Each new font you select downloads another **5.3–26.7 MiB**.
+> Each new font you select downloads another **5.3–24.6 MiB**.
 
 These experimental Noto fonts test 24-bit glyph IDs in horizontal text.
 [Download all six fonts as TTF or WOFF2](https://github.com/behdad/noto-beyond64k/releases/latest)
@@ -25,9 +25,9 @@ Both Beyond64K and avar2 are part of the [fifth edition of the Open Font Format]
 - **avar2** (`avar` version 2) lets [variable Serif and Sans with CJK](#variable-fonts)
   use one weight slider while preserving the weight curves of the individual
   source fonts.
-- **Cubic Bézier curves in `GLYF`** let [static Sans and Serif](#static-regular)
-  mix cubic and quadratic segments in CJK glyphs. This reduces both TTF and
-  WOFF2 sizes. The variable fonts and Sans without CJK use quadratic outlines.
+- **Cubic Bézier curves in `GLYF`** let all four CJK fonts mix cubic and
+  quadratic segments. Fewer points also mean fewer weight deltas in
+  `GVAR`. Both Sans fonts without CJK use quadratic outlines.
 
 ## Variable fonts
 
@@ -38,8 +38,8 @@ counterpart, with different glyph IDs.
 
 | Font | TTF | WOFF2 | Glyphs | Unicode code points | Variable inputs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Sans with CJK | 55.6 MiB | 20.8 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
-| Serif with CJK | 68.3 MiB | 26.7 MiB | 105,557 | 59,688 | [29 of 40](NotoSerifBeyond64KVariable.lst) |
+| Sans with CJK | 52.9 MiB | 19.6 MiB | 178,044 | 70,920 | [28 of 177](NotoSansBeyond64KVariableCJK.lst) |
+| Serif with CJK | 61.9 MiB | 24.6 MiB | 105,557 | 59,688 | [29 of 40](NotoSerifBeyond64KVariable.lst) |
 | Sans without CJK | 21.1 MiB | 6.0 MiB | 112,509 | 27,446 | [27 of 176](NotoSansBeyond64KVariable.lst) |
 
 The remaining 11 Serif inputs and 149 Sans inputs stay at Regular.
@@ -102,7 +102,7 @@ hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.5.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.5.0)
+See the [0.6.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.6.0)
 for tested versions and known limitations.
 
 ## Build
@@ -125,6 +125,12 @@ export PATH="$HB_BIN:$PATH"
 ```
 
 ### Build variable fonts
+
+The CJK outlines come from the Japanese Noto CJK variable OTFs (CFF2).
+FontTools `cu2qu` fits the Regular and Bold outlines together. A curve
+becomes quadratic only if a single quadratic fits at both weights within
+one font unit before rounding. The two weights share the same points and
+segment types, so the outlines interpolate throughout the weight range.
 
 ```sh
 ./variable.py --serif

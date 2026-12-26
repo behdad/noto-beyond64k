@@ -23,8 +23,8 @@ the selected font, starting with variable Sans without CJK when available.
 For live text, use a custom Chromium build with the changes in
 [CL 9046265](https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1)
 and the Skia, PDFium and OTS patches it lists. We tested this build on
-Linux. Variable CJK requires avar2. Static CJK uses both cubic and
-quadratic curves in `GLYF`.
+Linux. All four CJK fonts use cubic and quadratic curves in `GLYF`.
+The two variable CJK fonts also require avar2.
 
 Drag **Weight** or choose **Play weight** to vary the visible `wght` axis
 from 400 to 700. Green samples

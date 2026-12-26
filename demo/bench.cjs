@@ -1,8 +1,7 @@
-// CHROMIUM=/path/to/chrome node demo/bench.cjs previous-release/ dist/
+// CHROMIUM=/path/to/chrome node demo/bench.cjs flat/ dist/
 // Requires Playwright and a Chromium build that supports Beyond64K.
 const { chromium } = require("playwright");
 const path = require("node:path");
-const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 async function measure(browser, file) {
@@ -19,18 +18,27 @@ async function measure(browser, file) {
       const lines = Array.from({ length: 25 }, (_, row) =>
         Array.from({ length: 40 }, (_, col) =>
           String.fromCodePoint(0x4e00 + 40 * row + col)).join(""));
+      function draw() {
+        lines.forEach((line, row) => ctx.fillText(line, 0, 32 + 40 * row));
+        // Flush the canvas before stopping the clock.
+        return ctx.getImageData(0, 0, canvas.width, canvas.height);
+      }
       const start = performance.now();
       const face = new FontFace("CJK", data, { weight: "400 700" });
       await face.load();
       document.fonts.add(face);
       const loaded = performance.now();
       ctx.font = "400 32px CJK";
-      lines.forEach((line, row) => ctx.fillText(line, 0, 32 + 40 * row));
-      // Flush the canvas before stopping the clock.
-      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const pixels = draw();
       const end = performance.now();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const again = performance.now();
+      const redraw = draw();
+      const repeat = performance.now() - again;
       if (!pixels.data.some(value => value)) throw Error("No ink");
-      return { load: loaded - start, draw: end - loaded, total: end - start };
+      if (!pixels.data.every((value, i) => value === redraw.data[i]))
+        throw Error("Redrawing the same text changed the pixels");
+      return { load: loaded - start, draw: end - loaded, total: end - start, repeat };
     });
   } finally {
     await page.close();
@@ -39,29 +47,31 @@ async function measure(browser, file) {
 
 async function main() {
   const dirs = process.argv.slice(2);
-  assert(dirs.length && process.env.CHROMIUM, "Provide CHROMIUM and release directories");
+  assert(dirs.length && process.env.CHROMIUM, "Provide CHROMIUM and font directories");
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
   try {
-    console.log("Chromium", browser.version(), "median ms over 7 runs");
+    const runs = 15;
+    console.log("Chromium", browser.version(), "median ms over", runs, "runs");
     for (const family of ["Sans", "Serif"]) {
-      const files = dirs.map(dir => {
-        const stem = path.join(dir, `Noto${family}Beyond64K`);
-        if (fs.existsSync(stem + ".woff2")) return stem + ".woff2";
-        // Through 0.7.0, Sans without CJK occupied the "Variable" filename.
-        return stem + (family === "Sans" ? "VariableCJK.woff2" : "Variable.woff2");
-      });
+      const files = dirs.map(dir => path.join(dir, `Noto${family}Beyond64K.woff2`));
       const results = dirs.map(() => []);
-      // Warm up each file once. Alternate releases on each pass.
-      for (let pass = 0; pass <= 7; pass++) {
-        for (const [index, file] of files.entries()) {
-          const sample = await measure(browser, file);
+      // Warm up once, then reverse the order on each pass.
+      const order = [...files.keys()];
+      for (let pass = 0; pass <= runs; pass++) {
+        for (const index of order) {
+          const sample = await measure(browser, files[index]);
           if (pass) results[index].push(sample);
         }
+        order.reverse();
       }
-      for (const [index, dir] of dirs.entries()) {
-        const median = key => results[index].map(r => r[key]).sort((a, b) => a - b)[3];
-        console.log(family, dir, "load", median("load").toFixed(1),
-          "draw", median("draw").toFixed(1), "total", median("total").toFixed(1));
+      for (const key of ["load", "draw", "total", "repeat"]) {
+        const medians = results.map(samples =>
+          samples.map(r => r[key]).sort((a, b) => a - b)[Math.floor(runs / 2)]);
+        for (const [i, ms] of medians.entries()) {
+          const delta = 100 * (ms / medians[0] - 1);
+          const change = i ? ` (${delta >= 0 ? "+" : ""}${delta.toFixed(1)}%)` : "";
+          console.log(family, dirs[i], key, ms.toFixed(1) + " ms" + change);
+        }
       }
     }
   } finally {

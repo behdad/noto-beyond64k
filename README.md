@@ -79,55 +79,48 @@ The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
 
 ## Speed
 
-We tested [development builds](demo/README.md#rendering-libraries) on a
-Ryzen 9 5900X running Linux. Both Chromium and the standalone Skrifa test
-include [Fontations #2601](https://github.com/googlefonts/fontations/pull/2601)
-for faster `GVAR` deltas. The FreeType tests include
-[!500](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/500)
-and [!503](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/503),
-which speed up `GVAR` and reuse cached variation scalars across components.
+**Sharing CJK parts with `VARC` cuts the web font download by 38% for
+Serif and 26% for Sans.** With the WOFF2 file already in memory,
+Chromium took **37% less time for Serif and 22% less for Sans** to load
+the font and draw 1,000 distinct Han characters.
 
 ### First page in Chromium
 
-With the WOFF2 file in memory, Chromium loaded the font and drew
-**1,000 distinct Han characters in 342 ms for Sans and 312 ms for Serif**.
-For each new `VARC` glyph, the renderer assembles its parts. The browser
-can reuse glyphs it has already drawn at the same size and weight.
+We built each font twice from the same sources. In the comparison fonts,
+each CJK glyph stores its own contours. The fonts have the same character
+coverage, weight range and layout features. The table shows how much
+`VARC` changes file sizes and elapsed time.
 
-| Font | Load from memory | First draw | Total |
-| --- | ---: | ---: | ---: |
-| Sans | 272 ms | 71 ms | 342 ms |
-| Serif | 232 ms | 80 ms | 312 ms |
+| Font | TTF size | WOFF2 download | Font load | First draw alone | Load + first draw |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Serif | −49% | −38% | −48% | +49% | **−37%** |
+| Sans | −29% | −26% | −31% | +62% | **−22%** |
 
-The [benchmark](demo/README.md#browser-benchmark) excludes download time.
-It draws U+4E00 through U+51E7 on a canvas at 32 px and weight 400, then
-reads the pixels back. Each column is the median of seven runs, so the
-first two columns may not add up to the third.
+The browser spends extra time assembling each new glyph. Loading the
+smaller font saved about **8×** that extra time in Serif and **4.5×** in
+Sans. We saw no extra cost when we immediately redrew the same text at
+the same size and weight.
 
-### Decoding and rasterization
+### Drawing outlines
 
-| Font | WOFF2 download | WOFF2 decode | Load one CJK glyph | Rasterize it at 32 px |
+**HarfBuzz drew the `VARC` outlines fastest.** We timed the same 1,000
+characters on one CPU core, excluding font loading and rasterization.
+The first two columns compare renderers on the distributed fonts.
+The last two show how much time each renderer took with `VARC` relative
+to its own time without it.
+
+| Renderer | Serif vs. HarfBuzz | Sans vs. HarfBuzz | Serif vs. unshared | Sans vs. unshared |
 | --- | ---: | ---: | ---: | ---: |
-| Sans | 14.7 MiB | 147 ms | 9.29 µs | 5.99 µs |
-| Serif | 15.0 MiB | 131 ms | 12.81 µs | 8.66 µs |
+| HarfBuzz | baseline | baseline | 9.0× | 9.6× |
+| FreeType | +27% | +28% | 6.3× | 6.4× |
+| Skrifa | +29% | +30% | 8.0× | 8.5× |
 
-Decode times are medians of seven runs of
-[Google’s WOFF2 decoder](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/unwoff.cc).
-The last two columns are separate FreeType operations at weight 400.
-Each is the median of three `ftbench` runs over the CJK glyph range,
-unhinted. A glyph load includes assembling and interpolating its parts.
+FreeType has the smallest multiplier because it takes longer to draw
+the unshared outlines. A browser spends only part of its drawing time
+on outlines, so the effect on the first draw is much smaller.
 
-### Drawing every outline
-
-We drew every glyph in each TTF once at weight 400, including the reusable
-parts, without rasterizing. These are median CPU times for seven runs of
-[`hb-draw-all`](https://github.com/behdad/noto-cjk-varclaudia/blob/0.3.0/tools/bench.py)
-on one core.
-
-| Font | HarfBuzz | FreeType | Skrifa |
-| --- | ---: | ---: | ---: |
-| Sans | 587 ms | 755 ms | 773 ms |
-| Serif | 744 ms | 970 ms | 963 ms |
+See the [benchmark method](demo/README.md#browser-benchmark) and the
+[development builds](demo/README.md#rendering-libraries) we tested.
 
 ## Script-specific line metrics
 

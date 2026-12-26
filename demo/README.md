@@ -43,22 +43,78 @@ keeps its fixed line spacing.
 
 ## Browser benchmark
 
-To repeat the [first-page timings](../README.md#first-page-in-chromium),
-use Node.js with Playwright installed and point `CHROMIUM` at the patched
-executable with the [Fontations changes](#rendering-libraries) below.
-We used Chromium 162.0.8240.0 with `is_debug = false` and
-`is_component_build = false`. Run the benchmark from the repository root
-with both WOFF2 files in `dist/`. It uses weight 400 throughout. The
-interactive specimen starts at weight 600.
+The [first-page comparison](../README.md#first-page-in-chromium) uses two
+builds of each font. Put the [unshared fonts](#comparison-fonts) in
+`flat/` and the distributed fonts in `dist/`, using the same filenames.
+With Playwright installed, run this from the repository root.
 
 ```sh
 CHROMIUM="$HOME/chromium/src/out/BoringExpansionRelease/chrome" \
-  node demo/bench.cjs dist/
+  node demo/bench.cjs flat/ dist/
 ```
 
-The script opens a fresh page for each sample, reads the file into memory,
-then times font loading and the first canvas draw separately. It discards
-one warm-up per file and prints the median of seven runs.
+The script reports percentage changes relative to the first directory.
+Pass just `dist/` to time the distributed fonts alone. We used patched
+Chromium 162.0.8240.0 with the [Fontations changes](#rendering-libraries)
+below, `is_debug = false` and `is_component_build = false` on a Ryzen 9
+5900X running Linux.
+
+Each sample starts on a fresh page with the WOFF2 bytes in memory.
+The timer covers loading the font, drawing U+4E00 through U+51E7 on a
+canvas at 32 px and weight 400, and reading the pixels back. We then
+clear the canvas, time an immediate redraw separately and check that
+its pixels match. We alternate the order, discard one warm-up per file
+and compare medians of 15 runs. The total is the median of the combined
+times. Reversing the starting order changed the total savings by less
+than one percentage point for each family.
+
+### Comparison fonts
+
+We used the same source list, weight mapping, merger and WOFF2 compressor
+for both builds. Only the CJK input differs. The comparison fonts store
+each glyph’s contours directly. They are local benchmark inputs.
+
+To reproduce them, work in a separate copy of the build directory.
+
+1. Use [VARClaudia’s extraction and TTF tools](https://github.com/behdad/noto-cjk-varclaudia/tree/0.3.0/tools)
+   with the Japanese variable OTFs from [Noto CJK](https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c).
+   Run `extract.py` to get the contours at both masters.
+2. In VARClaudia’s `tools/build.py`, set `NAX = 0` and give the builder an
+   empty plan with empty `plan`, `models`, `smodels` and `strokes` dictionaries.
+   Skip the unused `fd` assignment that calls `max(cs, ...)`, the `VARC`
+   construction block and the assignment to `shapes["VARC"]`. Use the
+   default TTF settings. This keeps the mixed cubic and quadratic fitting
+   for whole contours. The shared parts in the distributed fonts have
+   their own fitting tolerance, so the two builds can differ slightly
+   in outline coordinates.
+3. In this project’s `build.py`, use those TTFs as the CJK inputs with
+   filenames like `NotoSansCJKjp-Variable.ttf`. Set
+   `curves[weight_axes.CJK_AXIS] = cjk_variable.weight_curve(f)` in place of
+   `add_axes` and skip the two statements that transfer `VARC`. Merge with
+   `build.py` and compress with `woff2.compress(..., transform_tables=set())`.
+
+We mapped the glyph IDs back to the same source glyphs and checked every
+Unicode mapping and variation sequence. All 458 shaping samples matched.
+In each family, 994 of the 1,000 benchmark characters use `VARC`.
+
+### Outline benchmark
+
+[bench-draw.cc](bench-draw.cc) times the same 1,000 characters at weight
+400 on one CPU core. It looks up the glyphs before timing and draws each
+outline once with empty callbacks. It rotates the backend order, alternates
+the two fonts and takes the median CPU time over 101 runs after a warm-up.
+The first ratio uses the same backend without `VARC` as its baseline.
+The second uses HarfBuzz with `VARC`.
+
+```sh
+HB="$HOME/harfbuzz"
+c++ -O2 -std=c++17 -I"$HB/src" demo/bench-draw.cc -L"$HB/build/src" \
+  -Wl,-rpath,"$HB/build/src" -lharfbuzz -o /tmp/bench-draw
+for family in Serif Sans; do
+  font="Noto${family}Beyond64K.ttf"
+  taskset -c 5 /tmp/bench-draw "flat/$font" "dist/$font"
+done
+```
 
 ### Rendering libraries
 
@@ -66,7 +122,7 @@ Chromium uses Fontations for these fonts on Linux. We applied Fontations
 PRs #2597–#2602 to Chromium’s copies of `read-fonts` and `skrifa`, including
 the [`GVAR` optimization](https://github.com/googlefonts/fontations/pull/2601).
 
-The [native benchmarks](../README.md#drawing-every-outline) used optimized
+The [native benchmarks](../README.md#drawing-outlines) used optimized
 builds from December 26, 2026.
 
 | Library | Base commit | Changes included |
@@ -75,9 +131,8 @@ builds from December 26, 2026.
 | FreeType | [7f8530a61](https://gitlab.freedesktop.org/freetype/freetype/-/commit/7f8530a61d4619cccd20009ad41bcd578703d71f) | MRs !497–!505, including [!500](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/500) and [!503](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/503) |
 | Fontations | [47dc906e3](https://github.com/googlefonts/fontations/commit/47dc906e3a90de658fb91de56c12771ee08fd72b) | PRs #2597–#2602, with [#2600](https://github.com/googlefonts/fontations/pull/2600) including #2598 |
 
-We linked `hb-draw-all` to these builds and used the same FreeType library
-for `ftbench`. The latter ran with `-b ac -c 1 -p -s 32 -f 2 -a 400` and
-the CJK glyph ranges `-i 112509-180496` for Sans and `-i 38614-106761` for Serif.
+Build HarfBuzz with both the FreeType and Fontations backends enabled.
+Check that `hb-shape --list-font-funcs` lists `ot`, `ft` and `fontations`.
 
 ## GitHub Pages
 

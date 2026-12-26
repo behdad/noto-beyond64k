@@ -70,12 +70,17 @@ Arabic, Tamil and other scripts. Serif uses Noto Naskh Arabic. Set `wght`
 and leave the hidden axes at their defaults. CJK defaults to Japanese forms.
 Set the text language to select regional variants.
 
-| Font | TTF | WOFF2 | Glyphs | Unicode code points | Variable inputs |
+**↓ Smaller files download faster. ↑ More code points mean broader
+coverage.** Glyph counts include regional forms and reusable parts, so
+they can grow without adding characters.
+
+| Font | TTF ↓ | WOFF2 ↓ | Glyphs | Unicode code points ↑ | Variable inputs |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Sans](proofs/Sans.png) | [36.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [14.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 180,497 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
 | [Serif](proofs/Serif.png) | [30.5 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [15.0 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 108,170 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
 
-The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
+“Variable inputs” counts the source fonts that respond to the weight
+slider. The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
 
 ## Speed
 
@@ -86,38 +91,60 @@ the font and draw 1,000 distinct Han characters.
 
 ### First page in Chromium
 
-We built each font twice from the same sources. In the comparison fonts,
-each CJK glyph stores its own contours. The fonts have the same character
-coverage, weight range and layout features. The table shows how much
-`VARC` changes file sizes and elapsed time.
+We built each font twice from the same sources. The unshared build stores
+each CJK glyph’s contours directly. Both builds have the same character
+coverage, weight range and layout features. Chromium used Skrifa for both.
 
-| Font | TTF size | WOFF2 download | Font load | First draw alone | Load + first draw |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Serif | −49% | −38% | −48% | +49% | **−37%** |
-| Sans | −29% | −26% | −31% | +62% | **−22%** |
+**↓ Lower is better.** Each pair goes from unshared outlines to `VARC`.
+Negative percentages are savings. The first row measures elapsed time
+from loading the WOFF2 bytes in memory through drawing the text at 32 px.
 
-The browser spends extra time assembling each new glyph. Loading the
-smaller font saved about **8×** that extra time in Serif and **4.5×** in
-Sans. We saw no extra cost when we immediately redrew the same text at
-the same size and weight.
+| Metric ↓ | Serif, unshared → `VARC` | Change ↓ | Sans, unshared → `VARC` | Change ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| **Load + first draw** | **494 → 310 ms** | **−37%** | **449 → 349 ms** | **−22%** |
+| Font load | 440.9 → 231.2 ms | −48% | 403.3 → 276.6 ms | −31% |
+| First draw alone | 52.6 → 78.2 ms | +49% | 45.0 → 73.1 ms | +62% |
+| WOFF2 download | 24.0 → 15.0 MiB | −38% | 20.0 → 14.7 MiB | −26% |
+| TTF size | 59.7 → 30.5 MiB | −49% | 52.0 → 36.7 MiB | −29% |
+
+For Serif, sharing parts saved **210 ms** on loading and added **26 ms**
+to the first draw. For Sans, it saved **127 ms** and added **28 ms**.
+An immediate redraw took about 4 ms in all four cases.
+Times are medians of 15 runs. We computed the changes before rounding
+and measured the total separately, so the rows may not add up exactly.
 
 ### Drawing outlines
 
-**HarfBuzz drew the `VARC` outlines fastest.** We timed the same 1,000
-characters on one CPU core, excluding font loading and rasterization.
-The first two columns compare renderers on the distributed fonts.
-The last two show how much time each renderer took with `VARC` relative
-to its own time without it.
+**HarfBuzz drew the `VARC` outlines fastest.** For 1,000 distinct Han
+characters, Skrifa used **2.55 ms more CPU time for Serif and 2.13 ms
+more for Sans** than HarfBuzz, a gap of 29–30%. Skrifa and FreeType
+finished within 0.2 ms of each other in both families.
 
-| Renderer | Serif vs. HarfBuzz | Sans vs. HarfBuzz | Serif vs. unshared | Sans vs. unshared |
-| --- | ---: | ---: | ---: | ---: |
-| HarfBuzz | baseline | baseline | 9.0× | 9.6× |
-| FreeType | +27% | +28% | 6.3× | 6.4× |
-| Skrifa | +29% | +30% | 8.0× | 8.5× |
+**↓ Lower times are faster.** Use the first two numeric columns to
+compare renderers on the distributed fonts. A lower multiplier in the
+last column means a smaller relative slowdown for that renderer.
+Times are medians of 101 runs on one core at weight 400, excluding
+font loading and rasterization.
 
-FreeType has the smallest multiplier because it takes longer to draw
-the unshared outlines. A browser spends only part of its drawing time
-on outlines, so the effect on the first draw is much smaller.
+| Font | Renderer | With `VARC` ↓ | vs. HarfBuzz with `VARC` ↓ | Unshared ↓ | `VARC` ÷ unshared ↓ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Serif | HarfBuzz | **8.76 ms** | 0% | 0.97 ms | 9.0× |
+| Serif | FreeType | 11.16 ms | +27% | 1.77 ms | 6.3× |
+| Serif | Skrifa | 11.31 ms | +29% | 1.41 ms | 8.0× |
+| Sans | HarfBuzz | **7.01 ms** | 0% | 0.73 ms | 9.6× |
+| Sans | FreeType | 8.95 ms | +28% | 1.39 ms | 6.4× |
+| Sans | Skrifa | 9.14 ms | +30% | 1.07 ms | 8.5× |
+
+For Serif, FreeType starts at 1.77 ms and HarfBuzz at 0.97 ms. That
+higher starting time gives FreeType a smaller multiplier (6.3× versus
+9.0×), even though it takes **2.40 ms longer** to draw the `VARC` outlines.
+
+**How much does a faster renderer help in Chromium?** We tested the
+same `VARC` fonts with and without [Fontations #2601](https://github.com/googlefonts/fontations/pull/2601).
+The optimization cut Skrifa’s outline time by **22–25%**, Chromium’s
+first draw by **12–14%**, and loading plus first draw by **4–5%**.
+The [Skrifa measurements](demo/README.md#skrifa-in-chromium) show how
+much of the gain reaches the browser.
 
 See the [benchmark method](demo/README.md#browser-benchmark) and the
 [development builds](demo/README.md#rendering-libraries) we tested.

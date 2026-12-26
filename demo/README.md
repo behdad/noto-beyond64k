@@ -116,6 +116,38 @@ for family in Serif Sans; do
 done
 ```
 
+### Skrifa in Chromium
+
+How much does an optimization in Skrifa change what a reader waits for?
+We held the distributed `VARC` fonts fixed and built the rendering libraries
+with and without [Fontations #2601](https://github.com/googlefonts/fontations/pull/2601)
+at [808335d39](https://github.com/googlefonts/fontations/commit/808335d39e768202269de721d50c6c5cf1d400c1).
+This change speeds up the calculation of point positions in variable
+outlines. All other patches stayed in place.
+
+**↓ Lower is faster.** Each pair goes from the build without #2601 to
+the build with it. Negative percentages show the time saved.
+
+| Measurement ↓ | Serif, without → with | Change ↓ | Sans, without → with | Change ↓ |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium load + first draw | 326.1 → 311.2 ms | **−5%** | 355.8 → 342.6 ms | **−4%** |
+| Chromium first draw alone | 92.4 → 79.1 ms | −14% | 81.8 → 71.8 ms | −12% |
+| Skrifa outlines alone | 15.82 → 11.92 ms | −25% | 12.18 → 9.49 ms | −22% |
+
+These are separate runs of the same 1,000-character workload. The native
+test measured CPU time on one core over 101 paired runs. HarfBuzz served
+as a control and its median changed by less than 1%. The Chromium test
+alternated builds over 21 pairs of fresh pages and measured elapsed time.
+The optimized build drew the text faster in every pair. The canvas pixels
+matched in both families. The rows overlap and should not be added.
+
+With the patch, two functions that calculate and apply point deltas
+(`simple_deltas` and `accumulate_dense_deltas`) accounted for 63–64% of
+sampled CPU cycles in the native Skrifa test. We sampled user-space cycles
+with Linux `perf` while drawing the same outlines repeatedly. This share
+measures where Skrifa spends time. Comparing it with HarfBuzz requires
+accounting for the equivalent work in both implementations.
+
 ### Rendering libraries
 
 Chromium uses Fontations for these fonts on Linux. We applied Fontations

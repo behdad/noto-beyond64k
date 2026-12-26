@@ -90,8 +90,15 @@ figure.high .type { color: var(--green) }
 .tools { margin: 1.25rem 0 .5rem }
 .tools select { margin-left: .5rem; font-size: .9rem }
 #custom { line-height: normal; white-space: pre-wrap }
-aside { margin-top: 1.5rem; color: var(--muted); overflow-wrap: anywhere }
-aside p { margin: .5rem 0 }
+aside {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  background: #fff0cf;
+  border-inline-start: .3rem solid #b45217;
+  overflow-wrap: anywhere;
+}
+aside h2 { margin: 0; color: #702d0d; font: 650 1.2rem/1.3 system-ui, sans-serif }
+aside p { margin: .4rem 0 0 }
 footer { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--ink) }
 @media (max-width: 960px) {
   .controls { grid-template-columns: 1fr 1fr; gap: .85rem 1.4rem }
@@ -104,6 +111,7 @@ footer { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--ink) }
   h1 { margin: 1rem 0 }
   .controls, #samples, #reference div { grid-template-columns: minmax(0, 1fr) }
   figure:nth-child(odd) { border-right: none }
+  .controls:has(#size:disabled) > :not(:first-child) { display: none }
   input { height: 1.6rem }
   figure { padding: .75rem .25rem }
 }

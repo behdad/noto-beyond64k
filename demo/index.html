@@ -38,14 +38,6 @@
       </nav>
     </div>
     <noscript>Enable JavaScript to select a font and try its weight axis.</noscript>
-    <section id="reference" hidden>
-      <h2>HarfBuzz reference images</h2>
-      <p>These static proofs show the Regular fonts with CJK.</p>
-      <div>
-        <img src="Sans.png" loading="lazy" alt="Noto Sans Beyond64K Regular in Latin, Arabic, Devanagari, Tamil, Thai, Japanese and Korean">
-        <img src="Serif.png" loading="lazy" alt="Noto Serif Beyond64K Regular in Latin, Arabic, Hebrew, Devanagari, Tamil, Thai, Japanese and Korean">
-      </div>
-    </section>
     <div id="proof" hidden>
       <section id="samples" aria-label="Script samples"></section>
       <section class="editor">
@@ -72,15 +64,23 @@
              contenteditable="plaintext-only" dir="auto" lang="ar" spellcheck="false">السَّلَامُ</div>
       </section>
     </div>
-    <aside>
-      <p>We’ve verified live text in a custom Linux build of Chromium with
+    <aside aria-labelledby="compatibility">
+      <h2 id="compatibility">Live text requires a custom Chromium build</h2>
+      <p>These fonts use 24-bit glyph IDs. We tested Chromium on Linux with
         <a href="https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1">CL 9046265</a>
         and the Skia, PDFium and OTS patches it lists.</p>
-      <p>To try script-specific line and caret heights, add
+      <p>For script-specific line and caret heights, also apply
         <a href="https://chromium-review.googlesource.com/c/chromium/src/+/9050930">CL 9050930</a>
-        and run Chromium with HarfBuzz and <code>--enable-features=FontScriptMetrics</code>.
-        In the editor, type Latin and Arabic on separate lines and move the caret between them.</p>
+        and run with HarfBuzz and <code>--enable-features=FontScriptMetrics</code>.</p>
     </aside>
+    <section id="reference" hidden>
+      <h2>Static samples</h2>
+      <p>HarfBuzz rendering of Sans and Serif Regular with CJK.</p>
+      <div>
+        <img src="Sans.png" loading="lazy" alt="Noto Sans Beyond64K Regular in Latin, Arabic, Devanagari, Tamil, Thai, Japanese and Korean">
+        <img src="Serif.png" loading="lazy" alt="Noto Serif Beyond64K Regular in Latin, Arabic, Hebrew, Devanagari, Tamil, Thai, Japanese and Korean">
+      </div>
+    </section>
   </main>
   <footer>
     <span>Live text needs 24-bit glyph IDs. Variable CJK also needs avar2.</span>

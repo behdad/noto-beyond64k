@@ -126,7 +126,7 @@ async function selectFont() {
     faces.delete(id);
     if (menu.value !== id) return;
     statusLine.className = "error";
-    statusLine.textContent = "Could not load " + font.file + " in this browser.";
+    statusLine.textContent = "This browser couldn’t load the font. Showing static samples.";
     size.disabled = weight.disabled = true;
     get("reference").hidden = false;
     return;

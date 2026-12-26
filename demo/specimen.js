@@ -19,13 +19,10 @@ if (specimen.tag) {
 }
 
 function samples(font) {
-  const pair = serif(font)
-    ? ["zh-HK", "糨糪", "GIDs 65,535 · 65,536", "boundary"]
-    : ["zh-HK", "璛璜", "Chinese (HK)", true];
   const examples = [
     ["ar", "السَّلَامُ", serif(font) ? "Naskh Arabic" : "Arabic", serif(font)],
     ["ta", "தமிழ்", "Tamil", !serif(font)],
-    pair,
+    ["zh-HK", "璛璜", "Chinese (HK)", true],
     ["en", "Noto", "Latin"],
     ["hi", "नमस्ते", "Devanagari"],
     ["ja", "骨髄", "Japanese", true],
@@ -38,19 +35,11 @@ function samples(font) {
     sample.className = "type";
     sample.lang = lang;
     sample.dir = "auto";
-    if (high === "boundary") {
-      // GID 65,535 is the Hong Kong form, 65,536 the Taiwan form.
-      const second = document.createElement("span");
-      second.lang = "zh-TW";
-      second.textContent = text[1];
-      sample.append(text[0], second);
-    } else {
-      sample.textContent = text;
-    }
+    sample.textContent = text;
     caption.textContent = label;
     if (high) {
       figure.className = "high";
-      if (high !== "boundary") caption.textContent += " · GIDs > 65,535";
+      caption.textContent += " · GIDs > 65,535";
     }
     figure.append(sample, caption);
     get("samples").append(figure);

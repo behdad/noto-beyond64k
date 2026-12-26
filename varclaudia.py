@@ -4,11 +4,11 @@ from hashlib import sha256
 from pathlib import Path
 from urllib.request import urlopen
 
-RELEASE = "0.3.0"
+RELEASE = "0.4.0"
 URL = "https://github.com/behdad/noto-cjk-varclaudia/releases"
 CHECKSUMS = {
-    "Sans": "8946c296fa5ddfa4a78c74b3f21351a4133e5ada69d49c6cefb1ddfae6808e59",
-    "Serif": "b89c888b8c965489a8d14ce158aaa820e7f858ca1b59d8d7c60ac60592f60cb8",
+    "Sans": "f940490a0057f530d6675db6689aab180cd82955af6d09b68786fdb54a82c4d0",
+    "Serif": "72c8db6ddc95a60e1b7211d70d9e4b8ac424804d816bb0dde80b85d0290d37c2",
 }
 
 

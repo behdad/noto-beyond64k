@@ -26,10 +26,7 @@ and the Skia, PDFium and OTS patches it lists. We tested this build on
 Linux. Both fonts use cubic and quadratic curves in `GLYF`, avar2 and VARC.
 
 Drag **Weight** or choose **Play weight** to vary the visible `wght` axis
-from 400 to 700. Green samples
-exercise glyph IDs above 65,535. In Serif, the adjacent IDs 65,535 and 65,536
-come from 糨 with `zh-HK` and 糪 with `zh-TW`. Recheck these
-forms if the glyph order changes.
+from 400 to 700. Green samples use glyph IDs above 65,535.
 
 The editable line starts with السَّلَامُ. Switch between Arabic and Default
 to check joining and mark positioning. Text outside the selected font’s

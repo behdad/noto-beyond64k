@@ -32,8 +32,8 @@ The fonts exercise features of the [fifth edition of the Open Font Format](https
   use one weight slider while preserving the weight curves of the individual
   source fonts.
 - **Variable composites** (`VARC`) build CJK glyphs from shared parts.
-  [VARClaudia 0.3.0](https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.3.0)
-  supplies 59,609 composites in Sans and 59,474 in Serif.
+  [VARClaudia 0.4.0](https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.4.0)
+  supplies 59,600 composites in Sans and 59,470 in Serif.
 - **Cubic Bézier curves in `GLYF`** let both fonts mix cubic and
   quadratic segments. Fewer points also mean fewer weight deltas in
   `GVAR`.
@@ -175,16 +175,11 @@ edit text, change its language and animate the weight axis. You can also
 [run it locally](demo/README.md).
 
 [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
-enabled Beyond64K by default. In Serif, the Hong Kong form of 糨 and the
-Taiwan form of 糪 straddle the 16-bit glyph limit. Try Tamil in Sans or
-[Arabic joining and mark positioning](proofs/Arabic.png) in either font.
+enabled Beyond64K by default. Try Chinese in both families, Tamil in Sans
+or [Arabic joining and mark positioning](proofs/Arabic.png) in either font.
 
 ```sh
-hb-shape NotoSerifBeyond64K.ttf '糨' --language=zh-HK --no-glyph-names
-# [65535=0+1000]
-hb-shape NotoSerifBeyond64K.ttf '糪' --language=zh-TW --no-glyph-names
-# [65536=0+1000]
-
+hb-shape NotoSerifBeyond64K.ttf '璛璜' --language=zh-HK --no-glyph-names
 hb-shape NotoSansBeyond64K.ttf 'தமிழ்' --no-glyph-names
 hb-shape NotoSerifBeyond64K.ttf 'السَّلَامُ' --language=ar --no-glyph-names
 hb-view NotoSansBeyond64K.ttf 'السَّلَامُ' --language=ar --variations=wght=600 --draw -o arabic.png
@@ -209,7 +204,7 @@ for tested versions and known limitations.
 
 ## Build
 
-You’ll need Python 3.11+, Bash, Git, [FontTools d6c5e83bf](https://github.com/fonttools/fonttools/commit/d6c5e83bfd2115ac099325bf0428d0247ce3d445)
+You’ll need Python 3.11+, Bash, Git, [FontTools a89e7bf45](https://github.com/fonttools/fonttools/commit/a89e7bf4592633529adc347bbbf2ad63c7ad2423)
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
 for the tested revisions.

@@ -1,4 +1,4 @@
-// CHROMIUM=/path/to/chrome node demo/bench.cjs flat/ dist/
+// CHROMIUM=/path/to/chrome node demo/bench.cjs dist/
 // Requires Playwright and a Chromium build that supports Beyond64K.
 const { chromium } = require("playwright");
 const path = require("node:path");

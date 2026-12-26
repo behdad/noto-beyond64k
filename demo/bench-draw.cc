@@ -39,27 +39,24 @@ static double measure(const char *path, const char *backend) {
 }
 
 int main(int argc, char **argv) {
-    require(argc == 3, "Usage: bench-draw FLAT.ttf VARC.ttf");
-    const char *backends[] = {"ot", "ft", "fontations"};
+    require(argc == 2, "Usage: bench-draw FONT.ttf");
+    const char *backends[] = {"ot", "fontations", "ft"};
     constexpr unsigned runs = 101;
-    std::array<double, runs> times[3][2];
-    // Rotate the backend order and alternate which font runs first.
+    std::array<double, runs> times[3];
+    // Warm each backend once, then rotate which one runs first.
     for (unsigned pass = 0; pass <= runs; ++pass) {
         for (unsigned j = 0; j < 3; ++j) {
             unsigned k = (j + pass) % 3;
-            for (unsigned i = 0; i < 2; ++i) {
-                unsigned f = (i + pass) % 2;
-                double ms = measure(argv[1 + f], backends[k]);
-                if (pass)
-                    times[k][f][pass - 1] = ms;
-            }
+            double ms = measure(argv[1], backends[k]);
+            if (pass)
+                times[k][pass - 1] = ms;
         }
     }
     for (unsigned k = 0; k < 3; ++k) {
-        for (auto &samples : times[k])
-            std::sort(samples.begin(), samples.end());
-        double flat = times[k][0][runs / 2], varc = times[k][1][runs / 2];
-        std::printf("%s flat %.3f ms VARC %.3f ms | %.2fx flat | %.2fx HarfBuzz VARC\n",
-                    backends[k], flat, varc, varc / flat, varc / times[0][1][runs / 2]);
+        auto &samples = times[k];
+        std::sort(samples.begin(), samples.end());
+        double ms = samples[runs / 2];
+        std::printf("%s %.3f ms (%+.1f%% vs HarfBuzz)\n",
+                    backends[k], ms, 100 * (ms / times[0][runs / 2] - 1));
     }
 }

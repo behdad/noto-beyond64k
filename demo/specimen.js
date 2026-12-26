@@ -94,7 +94,9 @@ async function selectFont() {
   const font = fonts[id];
   const url = encodeURIComponent(font.file) + "?v=" + font.sha256.slice(0, 12);
   proof.hidden = true;
+  get("reference").hidden = true;
   if (!weight.disabled) lastWeight = weight.value;
+  size.disabled = false;
   weight.disabled = !variable(font);
   weight.value = weight.disabled ? "400" : lastWeight;
   play.disabled = true;
@@ -117,8 +119,9 @@ async function selectFont() {
     faces.delete(id);
     if (menu.value !== id) return;
     statusLine.className = "error";
-    statusLine.textContent = "Could not load " + font.file +
-      ". Check the download and your browser’s Beyond64K support.";
+    statusLine.textContent = "Could not load " + font.file + " in this browser.";
+    size.disabled = weight.disabled = true;
+    get("reference").hidden = false;
     return;
   }
   if (menu.value !== id) return;

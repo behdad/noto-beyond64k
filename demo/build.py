@@ -14,7 +14,10 @@ parser.add_argument("--tag", help="GitHub release tag, if building from a releas
 args = parser.parse_args()
 
 site = args.output
+demo = Path(__file__).resolve().parent
 fonts = json.loads((args.source / "verified.json").read_text())
+if not fonts:
+    raise ValueError("No fonts listed in verified.json")
 for font in fonts:
     name = font["file"]
     if Path(name).name != name or not name.endswith(".ttf"):
@@ -29,7 +32,9 @@ for font in fonts:
 
 shutil.copyfile(args.source / "OFL.txt", site / "OFL.txt")
 for name in ("index.html", "specimen.css", "specimen.js"):
-    shutil.copyfile(Path(__file__).with_name(name), site / name)
+    shutil.copyfile(demo / name, site / name)
+for name in ("Sans.png", "Serif.png"):
+    shutil.copyfile(demo.parent / "proofs" / name, site / name)
 # A script can also be loaded when opening the page directly from disk.
 manifest = json.dumps({"tag": args.tag, "fonts": fonts}, indent=2)
 (site / "fonts.js").write_text(f"const specimen = {manifest};\n")

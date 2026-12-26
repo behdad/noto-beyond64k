@@ -62,6 +62,10 @@ button:disabled { background: #63746f }
 :focus-visible { outline: 2px solid var(--green); outline-offset: .2rem }
 .info { padding: 1rem 0 .85rem; border-bottom: 1px solid var(--ink) }
 #status.error { color: #a12d13 }
+#reference h2 { font: 400 1.8rem/1.2 Georgia, serif; margin-bottom: .4rem }
+#reference p { margin-top: 0; color: var(--muted) }
+#reference div { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem }
+#reference img { display: block; width: 100%; min-width: 0 }
 #samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
 figure {
   display: flex;
@@ -96,7 +100,7 @@ footer { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--ink) }
 @media (max-width: 620px) {
   body { padding: 1.1rem 5vw }
   h1 { margin: 1rem 0 }
-  .controls, #samples { grid-template-columns: minmax(0, 1fr) }
+  .controls, #samples, #reference div { grid-template-columns: minmax(0, 1fr) }
   figure:nth-child(odd) { border-right: none }
   input { height: 1.6rem }
   figure { padding: .75rem .25rem }

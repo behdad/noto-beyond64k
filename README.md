@@ -1,5 +1,9 @@
 # Noto Beyond64K
 
+**Variable Sans and Serif with CJK each use every [Boring Expansion](https://github.com/harfbuzz/boring-expansion-spec#what-do-we-want-to-change)
+feature in one font.** Both combine 24-bit glyph IDs (Beyond64K), cubic
+curves in `GLYF`, variable composites (`VARC`) and `avar` version 2.
+
 **[Try Noto Beyond64K in your browser](https://behdad.github.io/noto-beyond64k/)**
 
 > [!WARNING]
@@ -11,7 +15,7 @@
 > Opening the specimen downloads **15.0 MiB** of WOFF2 for variable Serif with CJK.
 > Each new font you select downloads another **5.3–15.0 MiB**.
 
-These experimental Noto fonts test 24-bit glyph IDs in horizontal text.
+These experimental Noto fonts are designed for horizontal text.
 [Download all six fonts as TTF or WOFF2](https://github.com/behdad/noto-beyond64k/releases/latest)
 or [build](#build) the [variable fonts](#variable-fonts) and [static fonts](#static-regular) from source.
 

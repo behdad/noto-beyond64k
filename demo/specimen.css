@@ -89,7 +89,9 @@ figure .type { overflow-x: auto; white-space: nowrap; padding-inline: .1em }
 figure.high .type { color: var(--green) }
 .tools { margin: 1.25rem 0 .5rem }
 .tools select { margin-left: .5rem; font-size: .9rem }
-#custom { min-height: 1.85em; white-space: pre-wrap }
+#custom { line-height: normal; white-space: pre-wrap }
+aside { margin-top: 1.5rem; color: var(--muted); overflow-wrap: anywhere }
+aside p { margin: .5rem 0 }
 footer { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--ink) }
 @media (max-width: 960px) {
   .controls { grid-template-columns: 1fr 1fr; gap: .85rem 1.4rem }

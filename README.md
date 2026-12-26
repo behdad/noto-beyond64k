@@ -68,6 +68,13 @@ Call [`hb_ot_layout_get_font_extents2`](https://harfbuzz.github.io/harfbuzz-hb-o
 with the script of each text run to read these values. Applications that
 use font-wide metrics may need extra line spacing for tall scripts.
 
+To try this in the [specimen](https://behdad.github.io/noto-beyond64k/), add
+[Chromium CL 9050930](https://chromium-review.googlesource.com/c/chromium/src/+/9050930)
+to the build above and launch with `--enable-features=FontScriptMetrics`.
+This separate experiment uses HarfBuzz. At 64 px in Sans, type Latin and
+Arabic on separate lines in the editor. The caret should grow from 87 px
+to 135 px as you move from Latin to Arabic.
+
 ## Try it
 
 The [browser specimen](https://behdad.github.io/noto-beyond64k/) lets you

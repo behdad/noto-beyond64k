@@ -32,6 +32,12 @@ The editable line starts with السَّلَامُ. Switch between Arabic and De
 to check joining and mark positioning. Text outside the selected font’s
 coverage can use browser fallback.
 
+The editor uses `line-height: normal`. To try script-specific metrics, also
+apply [CL 9050930](https://chromium-review.googlesource.com/c/chromium/src/+/9050930)
+and run with HarfBuzz and `--enable-features=FontScriptMetrics`. At 64 px,
+Sans gives Latin an 87 px caret and Arabic a 135 px caret. The sample grid
+keeps its fixed line spacing.
+
 ## GitHub Pages
 
 [Try the live specimen](https://behdad.github.io/noto-beyond64k/). The

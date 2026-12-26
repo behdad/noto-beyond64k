@@ -52,6 +52,7 @@ SAMPLES = {
         "にほんご",
         "简体中文",
         "東京都漢字骨",
+        "豅骨",
         "カタカナ",
     ],
     "Tangut": ["𗀀𗀁"],
@@ -142,10 +143,14 @@ def check_line_metrics(merged, sources):
     ascent = descent = 0
     for index, path in enumerate(sources):
         with TTFont(path, lazy=True) as source:
-            os2, hhea = source["OS/2"], source["hhea"]
+            os2 = source["OS/2"]
+            hhea = source.get("HHEA") or source["hhea"]
             ascent = max(ascent, os2.usWinAscent)
             descent = max(descent, os2.usWinDescent)
-            ends.append((ends[-1] if ends else 0) + source["maxp"].numGlyphs)
+            ends.append(
+                (ends[-1] if ends else 0)
+                + (source.get("MAXP") or source["maxp"]).numGlyphs
+            )
             if os2.fsSelection & (1 << 7):
                 assert os2.sTypoLineGap == 0, path
                 extents.append((os2.sTypoAscender, os2.sTypoDescender))
@@ -304,10 +309,10 @@ if __name__ == "__main__":
     args = parser.parse_args()
     with ProcessPoolExecutor(max_workers=len(TARGETS)) as pool:
         results = list(pool.map(verify, TARGETS))
-    if args.all:
-        from check_variable import check
+        if args.all:
+            from check_variable import check
 
-        results.extend(check(target) for target in TARGETS)
+            results.extend(pool.map(check, TARGETS))
     report = json.dumps(results, indent=2)
     print(report)
     if args.all:

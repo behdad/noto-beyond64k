@@ -4,29 +4,29 @@
     "shared_defaults_checked_without_locl": 8,
     "inputs": 177,
     "variable_inputs": 28,
-    "glyphs": 180497,
-    "cjk_glyphs_with_cubics": 9952,
-    "varc_glyphs": 59609,
+    "glyphs": 188758,
+    "cjk_glyphs_with_cubics": 10897,
+    "varc_glyphs": 59600,
     "codepoints": 70920,
     "mapped_above_65535": 50205,
     "variation_sequences": 14838,
     "shaping_comparisons": 434,
-    "bytes": 38534108,
-    "sha256": "b4fb0513817122fd859771f7b66122e406d235e927da3e2cd284383287101063"
+    "bytes": 36947884,
+    "sha256": "f8e93b438b7372b3d9a281d439076255f84596573b976a3d732fe3c5f9f52110"
   },
   {
     "file": "NotoSerifBeyond64K.ttf",
     "shared_defaults_checked_without_locl": 9,
     "inputs": 40,
     "variable_inputs": 29,
-    "glyphs": 108170,
-    "cjk_glyphs_with_cubics": 16664,
-    "varc_glyphs": 59474,
+    "glyphs": 119597,
+    "cjk_glyphs_with_cubics": 18276,
+    "varc_glyphs": 59470,
     "codepoints": 59688,
-    "mapped_above_65535": 33445,
+    "mapped_above_65535": 36134,
     "variation_sequences": 14787,
     "shaping_comparisons": 459,
-    "bytes": 32024912,
-    "sha256": "dcdbb5c5ad41170eee62ac739cbeebd26ee7a08153a373da3fa041e6f935c011"
+    "bytes": 30112280,
+    "sha256": "9deb0d8eca5b6f2edec04d8996dbe77f58ec5a8db59a9af1755b361e3b191679"
   }
 ]

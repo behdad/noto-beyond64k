@@ -62,8 +62,7 @@ canvas at 32 px and weight 400, and reading the pixels back. We then
 clear the canvas, time an immediate redraw separately and check that
 its pixels match. We alternate the order, discard one warm-up per file
 and compare medians of 15 runs. The total is the median of the combined
-times. Reversing the starting order changed the total savings by less
-than one percentage point for each family.
+times.
 
 ### Comparison fonts
 
@@ -73,7 +72,7 @@ each glyph’s contours directly. They are local benchmark inputs.
 
 To reproduce them, work in a separate copy of the build directory.
 
-1. Use [VARClaudia’s extraction and TTF tools](https://github.com/behdad/noto-cjk-varclaudia/tree/0.3.0/tools)
+1. Use [VARClaudia’s extraction and TTF tools](https://github.com/behdad/noto-cjk-varclaudia/tree/a959826f42971425a7eedfc3fa2ee7dec69a9161/tools)
    with the Japanese variable OTFs from [Noto CJK](https://github.com/notofonts/noto-cjk/tree/f8d157532fbfaeda587e826d4cd5b21a49186f7c).
    Run `extract.py` to get the contours at both masters.
 2. In VARClaudia’s `tools/build.py`, set `NAX = 0` and give the builder an
@@ -92,7 +91,7 @@ To reproduce them, work in a separate copy of the build directory.
 
 We mapped the glyph IDs back to the same source glyphs and checked every
 Unicode mapping and variation sequence. All 458 shaping samples matched.
-In each family, 994 of the 1,000 benchmark characters use `VARC`.
+In each family, 991 of the 1,000 benchmark characters use `VARC`.
 
 ### Outline benchmark
 
@@ -113,43 +112,33 @@ for family in Serif Sans; do
 done
 ```
 
-### Skrifa in Chromium
+### Skrifa and shared peaks
 
-How much does an optimization in Skrifa change what a reader waits for?
-We held the distributed `VARC` fonts fixed and built the rendering libraries
-with and without [Fontations #2601](https://github.com/googlefonts/fontations/pull/2601)
-at [808335d39](https://github.com/googlefonts/fontations/commit/808335d39e768202269de721d50c6c5cf1d400c1).
-This change speeds up the calculation of point positions in variable
-outlines. All other patches stayed in place.
+Each `VARC` component can set its own coordinates. A renderer that cached
+the result for the whole font must recompute it when those coordinates
+change. [Fontations #2604](https://github.com/googlefonts/fontations/pull/2604)
+records the one or two axes that affect most shared peaks and precomputes
+reciprocals for those axes. This lets Skrifa skip the other axes and
+replace divisions with multiplications that preserve the exact rounding
+of the original calculation.
 
-**↓ Lower is faster.** Each pair goes from the build without #2601 to
-the build with it. Negative percentages show the time saved.
+We drew the same 1,000 characters at weight 400 in the Fontations backend
+of HarfBuzz with and without #2604. Linux `perf` counted retired instructions
+and division operations on one core over 36 passes with empty callbacks.
+These counts cover the entire draw loop, including work outside Skrifa.
 
-| Measurement ↓ | Serif, without → with | Change ↓ | Sans, without → with | Change ↓ |
+**↓ Lower is better.** Each row shows the effect of #2604 on a fixed font.
+
+| Font | Instructions ↓ | Change ↓ | Division operations ↓ | Change ↓ |
 | --- | ---: | ---: | ---: | ---: |
-| Chromium load + first draw | 326.1 → 311.2 ms | **−5%** | 355.8 → 342.6 ms | **−4%** |
-| Chromium first draw alone | 92.4 → 79.1 ms | −14% | 81.8 → 71.8 ms | −12% |
-| Skrifa outlines alone | 15.82 → 11.92 ms | −25% | 12.18 → 9.49 ms | −22% |
-
-These are separate runs of the same 1,000-character workload. The native
-test measured CPU time on one core over 101 paired runs. HarfBuzz served
-as a control and its median changed by less than 1%. The Chromium test
-alternated builds over 21 pairs of fresh pages and measured elapsed time.
-The optimized build drew the text faster in every pair. The canvas pixels
-matched in both families. The rows overlap and should not be added.
-
-With the patch, two functions that calculate and apply point deltas
-(`simple_deltas` and `accumulate_dense_deltas`) accounted for 63–64% of
-sampled CPU cycles in the native Skrifa test. We sampled user-space cycles
-with Linux `perf` while drawing the same outlines repeatedly. This share
-measures where Skrifa spends time. Comparing it with HarfBuzz requires
-accounting for the equivalent work in both implementations.
+| Serif | 5.96 billion → 4.61 billion | −23% | 12.17 million → 0.28 million | −98% |
+| Sans | 4.62 billion → 3.58 billion | −22% | 9.70 million → 0.23 million | −98% |
 
 ### Rendering libraries
 
 Chromium uses Fontations for these fonts on Linux. We applied Fontations
-PRs #2597–#2602 to Chromium’s copies of `read-fonts` and `skrifa`, including
-the [`GVAR` optimization](https://github.com/googlefonts/fontations/pull/2601).
+PRs #2597–#2602 and [#2604](https://github.com/googlefonts/fontations/pull/2604)
+to Chromium’s copies of `read-fonts` and `skrifa`.
 
 The [native benchmarks](../README.md#drawing-outlines) used optimized
 builds from December 26, 2026.
@@ -158,7 +147,7 @@ builds from December 26, 2026.
 | --- | --- | --- |
 | HarfBuzz | [6fd794a20](https://github.com/harfbuzz/harfbuzz/commit/6fd794a20a6be1055515747681fa5fe6d8659b94) | Includes [#7074](https://github.com/harfbuzz/harfbuzz/pull/7074) upstream |
 | FreeType | [7f8530a61](https://gitlab.freedesktop.org/freetype/freetype/-/commit/7f8530a61d4619cccd20009ad41bcd578703d71f) | MRs !497–!505, including [!500](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/500) and [!503](https://gitlab.freedesktop.org/freetype/freetype/-/merge_requests/503) |
-| Fontations | [47dc906e3](https://github.com/googlefonts/fontations/commit/47dc906e3a90de658fb91de56c12771ee08fd72b) | PRs #2597–#2602, with [#2600](https://github.com/googlefonts/fontations/pull/2600) including #2598 |
+| Fontations | [47dc906e3](https://github.com/googlefonts/fontations/commit/47dc906e3a90de658fb91de56c12771ee08fd72b) | PRs #2597–#2602 and [#2604](https://github.com/googlefonts/fontations/pull/2604), with [#2600](https://github.com/googlefonts/fontations/pull/2600) including #2598 |
 
 Build HarfBuzz with both the FreeType and Fontations backends enabled.
 Check that `hb-shape --list-font-funcs` lists `ot`, `ft` and `fontations`.

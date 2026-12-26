@@ -13,8 +13,8 @@ feature.** Noto Sans and Noto Serif Beyond64K both include CJK and combine
 > and the Skia, PDFium and OTS patches listed there. The CL alone won’t build
 > with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
 >
-> Opening the specimen downloads **15.0 MiB** for Serif at weight 600.
-> Switching to Sans downloads another **14.7 MiB**. Moving the weight
+> Opening the specimen downloads **14.6 MiB** for Serif at weight 600.
+> Switching to Sans downloads another **14.3 MiB**. Moving the weight
 > slider requires no additional downloads.
 
 This technology preview is designed for horizontal text.
@@ -60,8 +60,8 @@ with all four extensions. The rollout began in earnest when the standard became
 [free to download on September 28](https://lists.aau.at/pipermail/mpeg-otspec/2026-September/003558.html).
 On October 22, [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
 enabled Beyond64K and cubic outlines by default. Today, all four features
-work together in Noto Sans and Noto Serif Beyond64K. Sans fits 180,497
-glyphs, including CJK, in a 14.7 MiB web font.
+work together in Noto Sans and Noto Serif Beyond64K. Sans fits 188,758
+glyphs, including CJK, in a 14.3 MiB web font.
 
 ## Variable fonts
 
@@ -76,18 +76,18 @@ they can grow without adding characters.
 
 | Font | TTF ↓ | WOFF2 ↓ | Glyphs | Unicode code points ↑ | Variable inputs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Sans](proofs/Sans.png) | [36.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [14.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 180,497 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
-| [Serif](proofs/Serif.png) | [30.5 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [15.0 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 108,170 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
+| [Sans](proofs/Sans.png) | [35.2 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [14.3 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 188,758 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
+| [Serif](proofs/Serif.png) | [28.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [14.6 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 119,597 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
 
 “Variable inputs” counts the source fonts that respond to the weight
 slider. The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
 
 ## Speed
 
-**Sharing CJK parts with `VARC` cuts the web font download by 38% for
-Serif and 26% for Sans.** With the WOFF2 file already in memory,
-Chromium took **37% less time for Serif and 22% less for Sans** to load
-the font and draw 1,000 distinct Han characters.
+**Sharing CJK parts with `VARC` cuts the WOFF2 download by 39% for
+Serif and 28% for Sans.** In patched Chromium, loading the font from memory
+and drawing 1,000 distinct Han characters took **41% less time for Serif
+and 25% less for Sans**.
 
 ### First page in Chromium
 
@@ -101,50 +101,48 @@ from loading the WOFF2 bytes in memory through drawing the text at 32 px.
 
 | Metric ↓ | Serif, unshared → `VARC` | Change ↓ | Sans, unshared → `VARC` | Change ↓ |
 | --- | ---: | ---: | ---: | ---: |
-| **Load + first draw** | **494 → 310 ms** | **−37%** | **449 → 349 ms** | **−22%** |
-| Font load | 440.9 → 231.2 ms | −48% | 403.3 → 276.6 ms | −31% |
-| First draw alone | 52.6 → 78.2 ms | +49% | 45.0 → 73.1 ms | +62% |
-| WOFF2 download | 24.0 → 15.0 MiB | −38% | 20.0 → 14.7 MiB | −26% |
-| TTF size | 59.7 → 30.5 MiB | −49% | 52.0 → 36.7 MiB | −29% |
+| **Load + first draw** | **512 → 304 ms** | **−41%** | **450 → 336 ms** | **−25%** |
+| Font load | 456.6 → 225.4 ms | −51% | 403.2 → 267.8 ms | −34% |
+| First draw alone | 54.8 → 77.2 ms | +41% | 46.0 → 68.8 ms | +50% |
+| WOFF2 download | 24.0 → 14.6 MiB | −39% | 20.0 → 14.3 MiB | −28% |
+| TTF size | 59.7 → 28.7 MiB | −52% | 52.0 → 35.2 MiB | −32% |
 
-For Serif, sharing parts saved **210 ms** on loading and added **26 ms**
-to the first draw. For Sans, it saved **127 ms** and added **28 ms**.
-An immediate redraw took about 4 ms in all four cases.
-Times are medians of 15 runs. We computed the changes before rounding
-and measured the total separately, so the rows may not add up exactly.
+Assembling glyphs from parts added about 23 ms to the first draw in both
+families. The smaller files saved **231 ms** in font loading for Serif
+and **135 ms** for Sans. An immediate redraw took about 4 ms.
+Times are medians of 15 runs. We computed changes before rounding and
+measured the total separately, so the rows may not add up exactly.
 
 ### Drawing outlines
 
-**HarfBuzz drew the `VARC` outlines fastest.** For 1,000 distinct Han
-characters, Skrifa used **2.55 ms more CPU time for Serif and 2.13 ms
-more for Sans** than HarfBuzz, a gap of 29–30%. Skrifa and FreeType
-finished within 0.2 ms of each other in both families.
+**Skrifa and HarfBuzz finished within 1% of each other** on both
+`VARC` fonts. Drawing 1,000 distinct Han characters took about 9 ms for
+Serif and 6.7 ms for Sans. FreeType took about 30% longer.
 
-**↓ Lower times are faster.** Use the first two numeric columns to
-compare renderers on the distributed fonts. A lower multiplier in the
-last column means a smaller relative slowdown for that renderer.
-Times are medians of 101 runs on one core at weight 400, excluding
-font loading and rasterization.
+**↓ Lower times are faster.** Compare the first two numeric columns to
+see which renderer draws the shared outlines fastest. The last column
+shows how much more time each renderer needs relative to its own
+unshared baseline. Times are medians of 101 runs on one core at weight
+400, excluding font loading and rasterization.
 
 | Font | Renderer | With `VARC` ↓ | vs. HarfBuzz with `VARC` ↓ | Unshared ↓ | `VARC` ÷ unshared ↓ |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Serif | HarfBuzz | **8.76 ms** | 0% | 0.97 ms | 9.0× |
-| Serif | FreeType | 11.16 ms | +27% | 1.77 ms | 6.3× |
-| Serif | Skrifa | 11.31 ms | +29% | 1.41 ms | 8.0× |
-| Sans | HarfBuzz | **7.01 ms** | 0% | 0.73 ms | 9.6× |
-| Sans | FreeType | 8.95 ms | +28% | 1.39 ms | 6.4× |
-| Sans | Skrifa | 9.14 ms | +30% | 1.07 ms | 8.5× |
+| Serif | HarfBuzz | **9.06 ms** | 0% | 1.06 ms | 8.56× |
+| Serif | Skrifa | 9.12 ms | +0.6% | 1.49 ms | 6.11× |
+| Serif | FreeType | 11.81 ms | +30% | 1.95 ms | 6.06× |
+| Sans | Skrifa | **6.64 ms** | −0.8% | 1.10 ms | 6.04× |
+| Sans | HarfBuzz | 6.69 ms | 0% | 0.76 ms | 8.82× |
+| Sans | FreeType | 8.75 ms | +31% | 1.42 ms | 6.15× |
 
-For Serif, FreeType starts at 1.77 ms and HarfBuzz at 0.97 ms. That
-higher starting time gives FreeType a smaller multiplier (6.3× versus
-9.0×), even though it takes **2.40 ms longer** to draw the `VARC` outlines.
+For Serif, FreeType has the smallest multiplier because it takes longer
+to draw the unshared outlines. It starts at 1.95 ms compared with 1.06 ms
+for HarfBuzz. With `VARC`, FreeType still takes **2.75 ms longer**.
 
-**How much does a faster renderer help in Chromium?** We tested the
-same `VARC` fonts with and without [Fontations #2601](https://github.com/googlefonts/fontations/pull/2601).
-The optimization cut Skrifa’s outline time by **22–25%**, Chromium’s
-first draw by **12–14%**, and loading plus first draw by **4–5%**.
-The [Skrifa measurements](demo/README.md#skrifa-in-chromium) show how
-much of the gain reaches the browser.
+These measurements include [Fontations #2604](https://github.com/googlefonts/fontations/pull/2604).
+It lets Skrifa skip axes that do not affect a component and reuse
+precomputed reciprocals. That eliminated **98% of division operations**
+and reduced the [instruction count](demo/README.md#skrifa-and-shared-peaks)
+by 22–23% in this test.
 
 See the [benchmark method](demo/README.md#browser-benchmark) and the
 [development builds](demo/README.md#rendering-libraries) we tested.
@@ -189,7 +187,7 @@ hb-view NotoSansBeyond64K.ttf '東京都' --variations=wght=600 --draw -o tokyo.
 For Regular, use the default weight of 400. To remove the visible slider,
 use `hb-subset` with [HarfBuzz #7081](https://github.com/harfbuzz/harfbuzz/pull/7081).
 Earlier builds can change the width of the space in Japanese text like
-`骨 骨`. With that fix, all 288,667 outlines and horizontal advances
+`骨 骨`. With that fix, all 308,355 outlines and horizontal advances
 matched at 400. The output retains the hidden axes and `VARC` for CJK.
 
 ```sh

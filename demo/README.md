@@ -95,7 +95,8 @@ totals, so it can differ from the sum of the two medians.
 ### Rendering libraries
 
 We used a Ryzen 9 5900X running Linux and optimized builds on December 26,
-2026. Patched Chromium 162.0.8240.0 used `is_debug = false` and
+2026. Other builds were running during the measurements.
+Patched Chromium 162.0.8240.0 used `is_debug = false` and
 `is_component_build = false`. Both the browser and native benchmarks
 include Fontations #2597–#2602 and #2604–#2607. The newest three
 changes speed up CFF2. The fonts here use `GLYF` and `GVAR` for outlines

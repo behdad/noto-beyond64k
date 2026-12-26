@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ("Sans", "Serif")
-BROWSER = ("Load + first draw", "Font load", "First draw", "Redraw")
+BROWSER = ("Font load", "Canvas draw", "Load + draw")
 RENDERERS = ("HarfBuzz", "Skrifa", "FreeType")
 
 
@@ -19,13 +19,13 @@ def timings(markdown):
             continue
         row = [c.strip() for c in line.replace("**", "").strip("|").split("|")]
         if row[0] in ("Metric", "Renderer"):
-            columns = {font: row.index(f"{font} ↓") for font in FONTS}
+            columns = {font: row.index(f"{font} total ↓") for font in FONTS}
         elif row[0] in BROWSER + RENDERERS:
-            result[row[0]] = [row[columns[font]].removesuffix(" ms") for font in FONTS]
+            result[row[0]] = [row[columns[font]].split()[0] for font in FONTS]
     return result
 
 
-def chart(title, labels, data, dark):
+def chart(title, labels, data, dark, unit):
     ink, muted, rule, sans, serif = (
         ("#e6edf3", "#a9b9c5", "#35414b", "#49cdb4", "#8cb5fc")
         if dark
@@ -73,7 +73,7 @@ def chart(title, labels, data, dark):
             svg.append(
                 f'<rect x="{x-30:g}" y="{y:.2f}" width="60" height="{bar:.2f}" fill="{color}"/>'
             )
-            details.append(f"{label}, {font} {value} ms.")
+            details.append(f"{label}, {font} {value} {unit}.")
 
     svg.insert(2, f'<desc>{escape(" ".join(details))}</desc>')
     return "\n".join(svg + ["</svg>", ""])
@@ -81,11 +81,11 @@ def chart(title, labels, data, dark):
 
 if __name__ == "__main__":
     data = timings((ROOT / "README.md").read_text())
-    for name, title, labels in [
-        ("browser", "Chromium · 1,000 Han characters · ms", BROWSER),
-        ("outlines", "CPU time · 1,000 Han outlines · ms", RENDERERS),
+    for name, title, labels, unit in [
+        ("browser", "Chromium · all mapped characters · seconds", BROWSER, "s"),
+        ("outlines", "Outlines · all mapped characters · CPU ms", RENDERERS, "ms"),
     ]:
         for dark in (False, True):
             suffix = "-dark" if dark else ""
             path = ROOT / "proofs" / f"{name}{suffix}.svg"
-            path.write_text(chart(title, labels, data, dark))
+            path.write_text(chart(title, labels, data, dark, unit))

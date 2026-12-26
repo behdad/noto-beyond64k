@@ -85,54 +85,58 @@ slider. The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
 
 ## Speed
 
-**Patched Chromium loaded the web font and drew 1,000 distinct Han
-characters in 337 ms for Sans and 275 ms for Serif.** Redrawing the
-same text took about 4 ms. The WOFF2 files were already in memory,
-so these times exclude the download.
+> [!NOTE]
+> Other builds were running on the same machine during these tests.
+> Drawing and loading times can be shorter on an idle system.
 
-### First page in Chromium
+We timed every Unicode code point in each font’s default `cmap` at weight
+400. That’s **70,920 characters in Sans** and **59,688 in Serif**.
+Each mapping counts once, even when two characters share a glyph.
+Variation sequences and unmapped glyphs are excluded.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="proofs/browser-dark.svg">
-  <img src="proofs/browser.svg" alt="Chromium spends most of its time loading the font. Drawing the same characters again takes only a few milliseconds.">
-</picture>
-
-**↓ Lower is better.** We measured elapsed time at 32 px and weight 400
-in a release build of Chromium with Skrifa. Each value is the median of
-15 runs. The total is measured separately, so the rows may not add up
-exactly.
-
-| Metric | Sans ↓ | Serif ↓ |
-| --- | ---: | ---: |
-| **Load + first draw** | **337.3 ms** | **275.1 ms** |
-| Font load | 267.7 ms | 198.9 ms |
-| First draw | 69.5 ms | 75.7 ms |
-| Redraw | 4.2 ms | 3.9 ms |
+**↓ Lower is faster.** To estimate the time per 1,000 characters, we
+multiply the total drawing time by 1,000 and divide by the number of
+code points. This average gives every character equal weight.
 
 ### Drawing outlines
 
-**Skrifa and HarfBuzz finished within 1.4% of each other** on both fonts.
-FreeType took 14% longer than HarfBuzz for Sans and 13% longer for Serif.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="proofs/outlines-dark.svg">
-  <img src="proofs/outlines.svg" alt="CPU time for 1,000 Han outlines. HarfBuzz and Skrifa are close on both fonts, followed by FreeType.">
+  <img src="proofs/outlines.svg" alt="Total CPU time to draw every mapped character in Sans and Serif with each renderer.">
 </picture>
 
-**↓ Lower is better.** Each renderer drew the same 1,000 outlines at
-weight 400. Times are medians of 101 runs on one CPU core, excluding
-font loading and rasterization. Percentages show the difference in CPU
-time relative to HarfBuzz for the same font.
-
-| Renderer | Sans ↓ | vs. HarfBuzz ↓ | Serif ↓ | vs. HarfBuzz ↓ |
+| Renderer | Sans total ↓ | Sans per 1,000 ↓ | Serif total ↓ | Serif per 1,000 ↓ |
 | --- | ---: | ---: | ---: | ---: |
-| HarfBuzz | **6.94 ms** | baseline | **8.88 ms** | baseline |
-| Skrifa | 7.03 ms | +1.3% | 9.00 ms | +1.3% |
-| FreeType | 7.90 ms | +13.9% | 10.07 ms | +13.4% |
+| HarfBuzz | 713.6 ms | 10.06 ms | 1014.8 ms | 17.00 ms |
+| Skrifa | 718.7 ms | 10.13 ms | 1024.4 ms | 17.16 ms |
+| FreeType | 812.9 ms | 11.46 ms | 1176.3 ms | 19.71 ms |
 
-See the [benchmark method](demo/README.md#browser-benchmark), the
-[development builds](demo/README.md#rendering-libraries) and
-[how Skrifa speeds up variable composites](demo/README.md#skrifa-and-shared-peaks).
+Each renderer drew the same glyph IDs. Times are medians of nine passes
+on one CPU core, excluding font loading, character lookup, shaping and
+rasterization.
+
+### Chromium
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="proofs/browser-dark.svg">
+  <img src="proofs/browser.svg" alt="Elapsed time to load each WOFF2 in memory and draw every mapped character on a canvas.">
+</picture>
+
+| Metric | Sans total ↓ | Serif total ↓ |
+| --- | ---: | ---: |
+| Font load | 0.43 s | 0.32 s |
+| Canvas draw | 12.76 s | 14.32 s |
+| Load + draw | 13.17 s | 14.64 s |
+
+We called `fillText` once per code point at 32 px in patched Chromium.
+This works out to about **180 ms per 1,000 characters in Sans** and
+**240 ms in Serif** for drawing, including JavaScript, text layout and
+rasterization. The WOFF2 files were already in memory.
+Each time is the median of five runs, so the totals can differ slightly
+from the sums of the individual medians.
+
+See the [benchmark method](demo/README.md#benchmarks) and the
+[development builds](demo/README.md#rendering-libraries) we tested.
 
 ## Script-specific line metrics
 

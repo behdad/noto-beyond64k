@@ -24,13 +24,14 @@ For live text, use a custom Chromium build with the changes in
 [CL 9046265](https://chromium-review.googlesource.com/c/chromium/src/+/9046265/1)
 and the Skia, PDFium and OTS patches it lists. We tested this build on
 Linux. All four CJK fonts use cubic and quadratic curves in `GLYF`.
-The two variable CJK fonts also require avar2.
+The two variable CJK fonts also require avar2 and VARC.
 
 Drag **Weight** or choose **Play weight** to vary the visible `wght` axis
 from 400 to 700. Green samples
 exercise glyph IDs above 65,535. In Serif, the adjacent IDs 65,535 and 65,536
-come from different pairs in the two builds. Regular uses 璛璜 with `zh-HK`
-and variable uses 甙甚 with `ja`. Recheck those pairs if glyph order changes.
+come from different pairs in the two builds. Regular uses 璛璜 with `zh-HK`.
+Variable Serif uses 糨 with `zh-HK` and 糪 with `zh-TW`. Recheck these
+forms if the glyph order changes.
 
 The editable line starts with السَّلَامُ. Switch between Arabic and Default
 to check joining and mark positioning. Text outside the selected font’s

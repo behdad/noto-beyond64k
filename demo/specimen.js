@@ -23,7 +23,8 @@ if (specimen.tag) {
 function samples(font) {
   // The two Serif builds straddle the 16-bit boundary at different pairs.
   // Use the matching language to select the intended localized glyphs.
-  const boundary = variable(font) ? ["ja", "甙甚"] : ["zh-HK", "璛璜"];
+  const boundary = font.varc_glyphs ? ["zh-HK", "糨糪"]
+    : variable(font) ? ["ja", "甙甚"] : ["zh-HK", "璛璜"];
   const pair = serif(font)
     ? [...boundary, "GIDs 65,535 · 65,536", "boundary"]
     : ["zh-HK", "璛璜", "Chinese (HK)", true];
@@ -43,7 +44,15 @@ function samples(font) {
     sample.className = "type";
     sample.lang = lang;
     sample.dir = "auto";
-    sample.textContent = text;
+    if (high === "boundary" && font.varc_glyphs) {
+      // GID 65,535 is the Hong Kong form, 65,536 the Taiwan form.
+      const second = document.createElement("span");
+      second.lang = "zh-TW";
+      second.textContent = text[1];
+      sample.append(text[0], second);
+    } else {
+      sample.textContent = text;
+    }
     caption.textContent = label;
     if (high) {
       figure.className = "high";

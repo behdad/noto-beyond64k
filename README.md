@@ -1,7 +1,8 @@
 # Noto Beyond64K
 
 Experimental Noto fonts for testing 24-bit glyph IDs in horizontal text.
-[Download three Regular and three variable fonts](https://github.com/behdad/noto-beyond64k/releases/latest)
+[Try the browser specimen](https://behdad.github.io/noto-beyond64k/),
+[download three Regular and three variable fonts](https://github.com/behdad/noto-beyond64k/releases/latest),
 or build the [static fonts](#build) and [variable fonts](#variable-fonts) from source.
 
 ## Technologies
@@ -32,6 +33,10 @@ The builds use the line spacing of Noto Sans or Noto Serif. For scripts with
 tall glyphs or stacked marks, allow extra space between lines.
 
 ## Try it
+
+The [browser specimen](https://behdad.github.io/noto-beyond64k/) lets you
+edit text, change its language and animate the weight axis. You can also
+[run it locally](demo/README.md).
 
 [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
 enabled Beyond64K by default. Try shaping U+749B and U+749C in Serif

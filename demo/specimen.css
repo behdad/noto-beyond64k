@@ -1,0 +1,107 @@
+:root {
+  --ink: #162c28;
+  --muted: #48615c;
+  --green: #00654f;
+  --rule: #b9c8bf;
+  --paper: #f8f7f2;
+  --mono: ui-monospace, "DejaVu Sans Mono", monospace;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  accent-color: var(--green);
+}
+* { box-sizing: border-box }
+body { max-width: 86rem; margin: auto; padding: 2rem 5vw }
+a { color: var(--green); text-underline-offset: .22em }
+header, footer, .info, .tools, nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+}
+header, footer, .info, figcaption {
+  color: var(--muted);
+  font: .825rem/1.55 var(--mono);
+}
+header { padding-bottom: .85rem; border-bottom: 1px solid var(--ink) }
+header span { text-transform: uppercase; letter-spacing: .06em }
+h1 {
+  margin: 1.15rem 0 1.6rem;
+  font: 400 clamp(2.5rem, 6vw, 5.3rem)/1.1 Georgia, serif;
+  letter-spacing: -.055em;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1.1fr) 1fr 1.4fr auto;
+  align-items: end;
+  gap: 1.5rem;
+}
+label, button { font: 550 .95rem system-ui, sans-serif }
+code, output { color: var(--green); font: .9rem var(--mono) }
+output { float: right }
+select, button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid #859791;
+  border-radius: .32rem;
+  font: inherit;
+  padding: .45rem .65rem;
+  min-height: 2.55rem;
+}
+.controls select, input {
+  display: block;
+  width: 100%;
+  margin: .35rem 0 0;
+  height: 2.55rem;
+}
+button { background: var(--green); color: white; min-width: 8.5rem; border-color: transparent }
+button:enabled, select, input:enabled { cursor: pointer }
+button:enabled:hover { background: #034c3a }
+button:disabled { background: #63746f }
+:focus-visible { outline: 2px solid var(--green); outline-offset: .2rem }
+.info { padding: 1rem 0 .85rem; border-bottom: 1px solid var(--ink) }
+#status.error { color: #a12d13 }
+#reference h2 { font: 400 1.8rem/1.2 Georgia, serif; margin-bottom: .4rem }
+#reference p { margin-top: 0; color: var(--muted) }
+#reference div { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem }
+#reference img { display: block; width: 100%; min-width: 0 }
+#samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  margin: 0;
+  padding: 1.4rem .5rem;
+  border-bottom: 1px solid var(--rule);
+}
+figure:nth-child(3n+2) { border-inline: 1px solid var(--rule) }
+.type {
+  font-family: var(--family), sans-serif;
+  font-size: var(--size);
+  font-weight: var(--weight);
+  font-synthesis: none;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+figure .type { overflow-x: auto; white-space: nowrap; padding-inline: .1em }
+figure.high .type { color: var(--green) }
+.tools { margin: 1.25rem 0 .5rem }
+.tools select { margin-left: .5rem; font-size: .9rem }
+#custom { min-height: 1.85em; white-space: pre-wrap }
+footer { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--ink) }
+@media (max-width: 960px) {
+  .controls { grid-template-columns: 1fr 1fr; gap: .85rem 1.4rem }
+  #samples { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  figure:nth-child(3n+2) { border-inline: none }
+  figure:nth-child(odd) { border-right: 1px solid var(--rule) }
+}
+@media (max-width: 620px) {
+  body { padding: 1.1rem 5vw }
+  h1 { margin: 1rem 0 }
+  .controls, #samples, #reference div { grid-template-columns: minmax(0, 1fr) }
+  figure:nth-child(odd) { border-right: none }
+  input { height: 1.6rem }
+  figure { padding: .75rem .25rem }
+}

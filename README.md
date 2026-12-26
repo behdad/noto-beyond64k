@@ -25,6 +25,9 @@ Both Beyond64K and avar2 are part of the [fifth edition of the Open Font Format]
 - **avar2** (`avar` version 2) lets [variable Serif and Sans with CJK](#variable-fonts)
   use one weight slider while preserving the weight curves of the individual
   source fonts.
+- **Cubic Bézier curves in `GLYF`** let [static Sans and Serif](#static-regular)
+  mix cubic and quadratic segments in CJK glyphs. This reduces both TTF and
+  WOFF2 sizes. The variable fonts and Sans without CJK use quadratic outlines.
 
 ## Variable fonts
 
@@ -47,8 +50,8 @@ axes at their defaults.
 
 | Font | TTF | WOFF2 | Glyphs | Unicode code points | Code points with glyph IDs above 65,535 | Source fonts |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Sans](proofs/Sans.png) | 38.8 MiB | 14.0 MiB | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
-| [Serif](proofs/Serif.png) | 41.5 MiB | 15.6 MiB | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
+| [Sans](proofs/Sans.png) | 36.6 MiB | 13.6 MiB | 178,783 | 70,920 | 50,209 | [177](NotoSansBeyond64K-Regular.lst) |
+| [Serif](proofs/Serif.png) | 35.8 MiB | 15.0 MiB | 105,839 | 59,688 | 26,753 | [40](NotoSerifBeyond64K-Regular.lst) |
 | Sans without CJK | 18.4 MiB | 5.3 MiB | 113,248 | 27,446 | 6,735 | [176](NotoSansBeyond64KNoCJK-Regular.lst) |
 
 Both static Sans fonts use the same glyph IDs for their shared glyphs. Try Tamil
@@ -99,7 +102,7 @@ hb-view NotoSansBeyond64K-Regular.ttf '東京都' --draw -o tokyo.png
 
 The FreeType 2.15.0 and Fontations backends also work. Run
 `hb-shape --list-font-funcs` to see which ones your build includes.
-See the [0.4.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.4.0)
+See the [0.5.0 compatibility notes](https://github.com/behdad/noto-beyond64k/releases/tag/0.5.0)
 for tested versions and known limitations.
 
 ## Build
@@ -138,6 +141,11 @@ hb-shape NotoSansBeyond64KVariable.ttf 'தமிழ்' --variations=wght=550
 ```
 
 ### Build static fonts
+
+The CJK outlines come from the Japanese Noto CJK Regular OTFs. FontTools
+`cu2qu` fits a single quadratic where possible within one font unit before
+rounding and keeps the other curves cubic. The matching TrueType instances
+supply the glyph order, layout and advances.
 
 ```sh
 ./build.py       # Build the three static fonts

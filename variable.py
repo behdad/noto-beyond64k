@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 
 import build
+import cjk_variable
 import weight_axes
 from fontTools.ttLib import TTFont
 
@@ -134,6 +135,7 @@ class WeightMerger(build.NotoMerger):
     def _preMerge(self, f):
         tag = self.tags[self.index]
         if tag == weight_axes.CJK_AXIS:
+            cjk_variable.replace_outlines(f, build.TARGETS[self.target][0])
             self.spacing = weight_axes.ConditionalSpacing(
                 f["GPOS"].table, list(self.curves).index(tag)
             )

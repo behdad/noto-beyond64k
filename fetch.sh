@@ -26,5 +26,6 @@ fetch_fonts upstream notofonts/notofonts.github.io \
     '!/fonts/*/unhinted/slim-variable-ttf/*Italic*.ttf' \
     '/megamerge/README.md' '/megamerge/megamerge.py' '/state.json' '/fontrepos.json'
 fetch_fonts cjk notofonts/noto-cjk \
-    '/*/Variable/TTF/Noto*CJKjp-VF.ttf' '/*/OTF/Japanese/Noto*CJKjp-Regular.otf' \
+    '/*/Variable/OTF/Noto*CJKjp-VF.otf' '/*/Variable/TTF/Noto*CJKjp-VF.ttf' \
+    '/*/OTF/Japanese/Noto*CJKjp-Regular.otf' \
     '/*/LICENSE' '/*/README*' '/README.md'

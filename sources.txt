@@ -1,5 +1,5 @@
 https://github.com/notofonts/notofonts.github.io.git 1409e184a48efb0d93ce4513f9ae5b4e07716afd
-https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.5.0
+https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.6.0
 FontTools 4.69.2.dev0
 FontTools revision a89e7bf4592633529adc347bbbf2ad63c7ad2423
 hb-subset (HarfBuzz) 15.2.0

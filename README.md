@@ -18,8 +18,8 @@ feature.** Noto Sans and Noto Serif Beyond64K both include CJK and combine
 > slider requires no additional downloads.
 
 This technology preview is designed for horizontal text.
-[Download both fonts as TTF or WOFF2](https://github.com/behdad/noto-beyond64k/releases/latest)
-or [build them from source](#build).
+[Download both fonts as TTF or WOFF2](https://github.com/behdad/noto-beyond64k/releases/latest),
+[see what’s new](NEWS.md) or [build them from source](#build).
 
 ## Technologies
 

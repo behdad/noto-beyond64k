@@ -5,6 +5,7 @@ release in each column sets the 100% baseline.
 
 | Release | Sans TTF | Sans WOFF2 | Serif TTF | Serif WOFF2 |
 | --- | ---: | ---: | ---: | ---: |
+| 0.10.0 | 32.2 MiB, 58% | 13.1 MiB, 63% | 24.7 MiB, 36% | 13.0 MiB, 49% |
 | 0.9.0 | 32.7 MiB, 59% | 13.6 MiB, 65% | 25.3 MiB, 37% | 13.5 MiB, 51% |
 | 0.8.0 | 35.2 MiB, 63% | 14.3 MiB, 69% | 28.7 MiB, 42% | 14.6 MiB, 55% |
 | 0.7.1 | 36.7 MiB, 66% | 14.7 MiB, 71% | 30.5 MiB, 45% | 15.0 MiB, 56% |
@@ -19,6 +20,18 @@ release in each column sets the 100% baseline.
 In every release, the fonts with CJK cover 70,920 Unicode code points
 in Sans and 59,688 in Serif. You can download
 [all releases from GitHub](https://github.com/behdad/noto-beyond64k/releases).
+
+## 0.10.0 (2026-12-28)
+
+- [VARClaudia 0.6.0](https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.6.0)
+  refits shared parts across all the CJK glyphs that use them. Sans needs
+  1,172 fewer glyphs and Serif 563 fewer. Many glyph IDs changed, but
+  both fonts keep the same Unicode coverage and variation sequences.
+- Compared with 0.9.0, the Sans and Serif web fonts are 3.1% and 3.8%
+  smaller. The TTFs are 1.6% and 2.4% smaller, respectively.
+- In [back-to-back tests](https://github.com/behdad/noto-beyond64k/releases/tag/0.10.0)
+  at weight 400, HarfBuzz, Skrifa and FreeType took 7–10% less CPU time
+  to draw the outlines in Sans and 5–7% less in Serif.
 
 ## 0.9.0 (2026-12-26)
 

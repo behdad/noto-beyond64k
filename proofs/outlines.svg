@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="250" viewBox="0 0 880 250" role="img" fill="#172936" font-family="system-ui, sans-serif">
 <title>Outlines · all mapped characters · CPU ms</title>
-<desc>HarfBuzz, Sans 713.6 ms. HarfBuzz, Serif 1014.8 ms. Skrifa, Sans 718.7 ms. Skrifa, Serif 1024.4 ms. FreeType, Sans 812.9 ms. FreeType, Serif 1176.3 ms.</desc>
+<desc>HarfBuzz, Sans 333.7 ms. HarfBuzz, Serif 449.6 ms. Skrifa, Sans 350.5 ms. Skrifa, Serif 468.2 ms. FreeType, Sans 390.0 ms. FreeType, Serif 529.5 ms.</desc>
 <text x="8" y="24" text-anchor="start" fill="#172936" font-size="18" font-weight="650">Outlines · all mapped characters · CPU ms</text>
 <text x="500" y="24" text-anchor="start" fill="#495e6b" font-size="16" font-weight="500">Shorter is better</text>
 <rect x="688" y="11" width="14" height="14" rx="3" fill="#087969"/>
@@ -12,18 +12,18 @@
 <path d="M8 116.333h864" stroke="#d8e0e5"/>
 <path d="M8 70h864" stroke="#d8e0e5"/>
 <text x="152" y="237" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">HarfBuzz</text>
-<text x="119" y="116.676" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">713.6</text>
-<rect x="89" y="124.68" width="60" height="84.32" fill="#087969"/>
-<text x="185" y="81.084" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">1014.8</text>
-<rect x="155" y="89.08" width="60" height="119.92" fill="#466bb1"/>
+<text x="119" y="113.4" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">333.7</text>
+<rect x="89" y="121.40" width="60" height="87.60" fill="#087969"/>
+<text x="185" y="82.9747" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">449.6</text>
+<rect x="155" y="90.97" width="60" height="118.03" fill="#466bb1"/>
 <text x="440" y="237" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">Skrifa</text>
-<text x="407" y="116.073" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">718.7</text>
-<rect x="377" y="124.07" width="60" height="84.93" fill="#087969"/>
-<text x="473" y="79.9496" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">1024.4</text>
-<rect x="443" y="87.95" width="60" height="121.05" fill="#466bb1"/>
+<text x="407" y="108.99" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">350.5</text>
+<rect x="377" y="116.99" width="60" height="92.01" fill="#087969"/>
+<text x="473" y="78.092" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">468.2</text>
+<rect x="443" y="86.09" width="60" height="122.91" fill="#466bb1"/>
 <text x="728" y="237" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">FreeType</text>
-<text x="695" y="104.942" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">812.9</text>
-<rect x="665" y="112.94" width="60" height="96.06" fill="#087969"/>
-<text x="761" y="62" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">1176.3</text>
+<text x="695" y="98.6204" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">390.0</text>
+<rect x="665" y="106.62" width="60" height="102.38" fill="#087969"/>
+<text x="761" y="62" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">529.5</text>
 <rect x="731" y="70.00" width="60" height="139.00" fill="#466bb1"/>
 </svg>

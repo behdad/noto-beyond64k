@@ -13,8 +13,8 @@ feature.** Noto Sans and Noto Serif Beyond64K both include CJK and combine
 > and the Skia, PDFium and OTS patches listed there. The CL alone won’t build
 > with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
 >
-> Opening the specimen downloads **13.5 MiB** for Serif at weight 600.
-> Switching to Sans downloads another **13.6 MiB**. Moving the weight
+> Opening the specimen downloads **13.0 MiB** for Serif at weight 600.
+> Switching to Sans downloads another **13.1 MiB**. Moving the weight
 > slider requires no additional downloads.
 
 This technology preview is designed for horizontal text.
@@ -32,8 +32,8 @@ The fonts exercise features of the [fifth edition of the Open Font Format](https
   use one weight slider while preserving the weight curves of the individual
   source fonts.
 - **Variable composites** (`VARC`) build CJK glyphs from shared parts.
-  [VARClaudia 0.5.0](https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.5.0)
-  supplies 76,504 composites in Sans and 71,583 in Serif. A component
+  [VARClaudia 0.6.0](https://github.com/behdad/noto-cjk-varclaudia/releases/tag/0.6.0)
+  supplies 75,267 composites in Sans and 70,634 in Serif. A component
   can itself be a composite, so characters can share whole groups of strokes.
 - **Cubic Bézier curves in `GLYF`** let both fonts mix cubic and
   quadratic segments. Fewer points also mean fewer weight deltas in
@@ -61,8 +61,8 @@ with all four extensions. The rollout began in earnest when the standard became
 [free to download on September 28](https://lists.aau.at/pipermail/mpeg-otspec/2026-September/003558.html).
 On October 22, [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
 enabled Beyond64K and cubic outlines by default. Today, all four features
-work together in Noto Sans and Noto Serif Beyond64K. Sans fits 194,948
-glyphs, including CJK, in a 13.6 MiB web font.
+work together in Noto Sans and Noto Serif Beyond64K. Sans fits 193,776
+glyphs, including CJK, in a 13.1 MiB web font.
 
 ## Variable fonts
 
@@ -77,17 +77,13 @@ they can grow without adding characters.
 
 | Font | TTF ↓ | WOFF2 ↓ | Glyphs | Unicode code points ↑ | Variable inputs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Sans](proofs/Sans.png) | [32.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [13.6 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 194,948 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
-| [Serif](proofs/Serif.png) | [25.3 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [13.5 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 118,967 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
+| [Sans](proofs/Sans.png) | [32.2 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [13.1 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 193,776 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
+| [Serif](proofs/Serif.png) | [24.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [13.0 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 118,404 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
 
 “Variable inputs” counts the source fonts that respond to the weight
 slider. The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
 
 ## Speed
-
-> [!NOTE]
-> Other builds were running on the same machine during these tests.
-> Drawing and loading times can be shorter on an idle system.
 
 We timed every Unicode code point in each font’s default `cmap` at weight
 400. That’s **70,920 characters in Sans** and **59,688 in Serif**.
@@ -107,9 +103,9 @@ code points. This average gives every character equal weight.
 
 | Renderer | Sans total ↓ | Sans per 1,000 ↓ | Serif total ↓ | Serif per 1,000 ↓ |
 | --- | ---: | ---: | ---: | ---: |
-| HarfBuzz | 713.6 ms | 10.06 ms | 1014.8 ms | 17.00 ms |
-| Skrifa | 718.7 ms | 10.13 ms | 1024.4 ms | 17.16 ms |
-| FreeType | 812.9 ms | 11.46 ms | 1176.3 ms | 19.71 ms |
+| HarfBuzz | 333.7 ms | 4.70 ms | 449.6 ms | 7.53 ms |
+| Skrifa | 350.5 ms | 4.94 ms | 468.2 ms | 7.84 ms |
+| FreeType | 390.0 ms | 5.50 ms | 529.5 ms | 8.87 ms |
 
 Each renderer drew the same glyph IDs. Times are medians of nine passes
 on one CPU core, excluding font loading, character lookup, shaping and
@@ -124,13 +120,13 @@ rasterization.
 
 | Metric | Sans total ↓ | Serif total ↓ |
 | --- | ---: | ---: |
-| Font load | 0.43 s | 0.32 s |
-| Canvas draw | 12.76 s | 14.32 s |
-| Load + draw | 13.17 s | 14.64 s |
+| Font load | 0.26 s | 0.19 s |
+| Canvas draw | 6.95 s | 7.63 s |
+| Load + draw | 7.22 s | 7.82 s |
 
 We called `fillText` once per code point at 32 px in patched Chromium.
-This works out to about **180 ms per 1,000 characters in Sans** and
-**240 ms in Serif** for drawing, including JavaScript, text layout and
+This works out to about **98 ms per 1,000 characters in Sans** and
+**128 ms in Serif** for drawing, including JavaScript, text layout and
 rasterization. The WOFF2 files were already in memory.
 Each time is the median of five runs, so the totals can differ slightly
 from the sums of the individual medians.
@@ -178,7 +174,7 @@ hb-view NotoSansBeyond64K.ttf '東京都' --variations=wght=600 --draw -o tokyo.
 For Regular, use the default weight of 400. To remove the visible slider,
 use `hb-subset` with [HarfBuzz #7081](https://github.com/harfbuzz/harfbuzz/pull/7081).
 Earlier builds can change the width of the space in Japanese text like
-`骨 骨`. With that fix, all 313,915 outlines and horizontal advances
+`骨 骨`. With that fix, all 312,180 outlines and horizontal advances
 matched at 400. The output retains the hidden axes and `VARC` for CJK.
 
 ```sh

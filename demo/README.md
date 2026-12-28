@@ -94,8 +94,11 @@ totals, so it can differ from the sum of the two medians.
 
 ### Rendering libraries
 
-We used a Ryzen 9 5900X running Linux and optimized builds on December 26,
-2026. Other builds were running during the measurements.
+We used a Ryzen 9 5900X running Linux and optimized builds on December 28,
+2026. We ran the outline benchmark on 0.9.0 immediately before 0.10.0
+for each family. The original 0.9.0 timings were higher, with other
+builds running on the machine.
+
 Patched Chromium 162.0.8240.0 used `is_debug = false` and
 `is_component_build = false`. Both the browser and native benchmarks
 include Fontations #2597–#2602 and #2604–#2607. The newest three

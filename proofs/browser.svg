@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="250" viewBox="0 0 880 250" role="img" fill="#172936" font-family="system-ui, sans-serif">
 <title>Chromium · all mapped characters · seconds</title>
-<desc>Font load, Sans 0.43 s. Font load, Serif 0.32 s. Canvas draw, Sans 12.76 s. Canvas draw, Serif 14.32 s. Load + draw, Sans 13.17 s. Load + draw, Serif 14.64 s.</desc>
+<desc>Font load, Sans 0.26 s. Font load, Serif 0.19 s. Canvas draw, Sans 6.95 s. Canvas draw, Serif 7.63 s. Load + draw, Sans 7.22 s. Load + draw, Serif 7.82 s.</desc>
 <text x="8" y="24" text-anchor="start" fill="#172936" font-size="18" font-weight="650">Chromium · all mapped characters · seconds</text>
 <text x="500" y="24" text-anchor="start" fill="#495e6b" font-size="16" font-weight="500">Shorter is better</text>
 <rect x="688" y="11" width="14" height="14" rx="3" fill="#087969"/>
@@ -12,18 +12,18 @@
 <path d="M8 116.333h864" stroke="#d8e0e5"/>
 <path d="M8 70h864" stroke="#d8e0e5"/>
 <text x="152" y="237" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">Font load</text>
-<text x="119" y="196.917" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">0.43</text>
-<rect x="89" y="204.92" width="60" height="4.08" fill="#087969"/>
-<text x="185" y="197.962" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">0.32</text>
-<rect x="155" y="205.96" width="60" height="3.04" fill="#466bb1"/>
+<text x="119" y="196.379" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">0.26</text>
+<rect x="89" y="204.38" width="60" height="4.62" fill="#087969"/>
+<text x="185" y="197.623" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">0.19</text>
+<rect x="155" y="205.62" width="60" height="3.38" fill="#466bb1"/>
 <text x="440" y="237" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">Canvas draw</text>
-<text x="407" y="79.8497" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">12.76</text>
-<rect x="377" y="87.85" width="60" height="121.15" fill="#087969"/>
-<text x="473" y="65.0383" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">14.32</text>
-<rect x="443" y="73.04" width="60" height="135.96" fill="#466bb1"/>
+<text x="407" y="77.4642" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">6.95</text>
+<rect x="377" y="85.46" width="60" height="123.54" fill="#087969"/>
+<text x="473" y="65.3772" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">7.63</text>
+<rect x="443" y="73.38" width="60" height="135.62" fill="#466bb1"/>
 <text x="728" y="237" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">Load + draw</text>
-<text x="695" y="75.957" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">13.17</text>
-<rect x="665" y="83.96" width="60" height="125.04" fill="#087969"/>
-<text x="761" y="62" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">14.64</text>
+<text x="695" y="72.665" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">7.22</text>
+<rect x="665" y="80.66" width="60" height="128.34" fill="#087969"/>
+<text x="761" y="62" text-anchor="middle" fill="#172936" font-size="16" font-weight="600">7.82</text>
 <rect x="731" y="70.00" width="60" height="139.00" fill="#466bb1"/>
 </svg>

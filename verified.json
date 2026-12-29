@@ -17,16 +17,16 @@
   {
     "file": "NotoSerifBeyond64K.ttf",
     "shared_defaults_checked_without_locl": 9,
-    "inputs": 40,
-    "variable_inputs": 29,
-    "glyphs": 118404,
+    "inputs": 39,
+    "variable_inputs": 28,
+    "glyphs": 114712,
     "cjk_glyphs_with_cubics": 10250,
     "varc_glyphs": 70634,
     "codepoints": 59688,
-    "mapped_above_65535": 31838,
+    "mapped_above_65535": 28621,
     "variation_sequences": 14787,
     "shaping_comparisons": 459,
-    "bytes": 25892924,
-    "sha256": "8ba7f7fb6792db0b1801c075ac56ffb93cc4e890d60f464659ff04a04d1ac638"
+    "bytes": 25111052,
+    "sha256": "b7d3947061d6082671fd842fd4a617287e285313b2adc653246e4b7d3424d23b"
   }
 ]

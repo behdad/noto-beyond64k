@@ -105,7 +105,8 @@ def prepare(family):
         raise ValueError(f"Missing base Noto {family} Regular")
     inputs = []
     for path in files:
-        if path.name.endswith("Test-Regular.ttf"):
+        # Serif already maps all the characters in Serif Display.
+        if path.name.endswith(("Test-Regular.ttf", "Display-Regular.ttf")):
             continue
         with TTFont(path) as f:
             if f["head"].unitsPerEm != 1000:
@@ -180,7 +181,7 @@ def candidate(family, target):
         if family in ("Noto" + design, "NotoNaskhArabic"):
             raise FileNotFoundError(f"Fetch {vf} with ./fetch.sh first")
         return None
-    if family in ("NotoSerifDisplay", "NotoSerifMyanmar", "NotoSerifOriya"):
+    if family in ("NotoSerifMyanmar", "NotoSerifOriya"):
         return rebase(vf, family)
     return vf
 
@@ -254,7 +255,7 @@ class NotoMerger(Merger):
             else:
                 font["fvar"], font["avar"] = self.axes
         self.copyrights[font["name"].getDebugName(0)] = None
-        # e.g. Mono, Display and CJK also claim Latin, Greek and Cyrillic.
+        # e.g. Mono and CJK also claim Latin, Greek and Cyrillic.
         if self.index:
             for tag in ("GSUB", "GPOS"):
                 if tag in font:

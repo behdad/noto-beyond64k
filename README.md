@@ -13,7 +13,7 @@ feature.** Noto Sans and Noto Serif Beyond64K both include CJK and combine
 > and the Skia, PDFium and OTS patches listed there. The CL alone won’t build
 > with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
 >
-> Opening the specimen downloads **13.0 MiB** for Serif at weight 600.
+> Opening the specimen downloads **12.7 MiB** for Serif at weight 600.
 > Switching to Sans downloads another **13.1 MiB**. Moving the weight
 > slider requires no additional downloads.
 
@@ -78,7 +78,7 @@ they can grow without adding characters.
 | Font | TTF ↓ | WOFF2 ↓ | Glyphs | Unicode code points ↑ | Variable inputs |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Sans](proofs/Sans.png) | [32.2 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [13.1 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 193,776 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
-| [Serif](proofs/Serif.png) | [24.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [13.0 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 118,404 | 59,688 | [29 of 40](NotoSerifBeyond64K.lst) |
+| [Serif](proofs/Serif.png) | [23.9 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [12.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 114,712 | 59,688 | [28 of 39](NotoSerifBeyond64K.lst) |
 
 “Variable inputs” counts the source fonts that respond to the weight
 slider. The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
@@ -175,7 +175,7 @@ For Regular, use the default weight of 400. To remove the visible slider,
 use `hb-subset` with [HarfBuzz #7081](https://github.com/harfbuzz/harfbuzz/pull/7081).
 Earlier builds can change the width of the space in Japanese text like
 `骨 骨`. With that fix, all 312,180 outlines and horizontal advances
-matched at 400. The output retains the hidden axes and `VARC` for CJK.
+in 0.10.0 matched at 400. The output retains the hidden axes and `VARC` for CJK.
 
 ```sh
 hb-subset NotoSansBeyond64K.ttf --keep-everything --variations=wght=400 -o Sans400.ttf

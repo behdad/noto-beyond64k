@@ -5,6 +5,7 @@ release in each column sets the 100% baseline.
 
 | Release | Sans TTF | Sans WOFF2 | Serif TTF | Serif WOFF2 |
 | --- | ---: | ---: | ---: | ---: |
+| 0.10.1 | 32.2 MiB, 58% | 13.1 MiB, 63% | 23.9 MiB, 35% | 12.7 MiB, 48% |
 | 0.10.0 | 32.2 MiB, 58% | 13.1 MiB, 63% | 24.7 MiB, 36% | 13.0 MiB, 49% |
 | 0.9.0 | 32.7 MiB, 59% | 13.6 MiB, 65% | 25.3 MiB, 37% | 13.5 MiB, 51% |
 | 0.8.0 | 35.2 MiB, 63% | 14.3 MiB, 69% | 28.7 MiB, 42% | 14.6 MiB, 55% |
@@ -20,6 +21,15 @@ release in each column sets the 100% baseline.
 In every release, the fonts with CJK cover 70,920 Unicode code points
 in Sans and 59,688 in Serif. You can download
 [all releases from GitHub](https://github.com/behdad/noto-beyond64k/releases).
+
+## 0.10.1 (2026-12-29)
+
+- Serif no longer includes Noto Serif Display. Noto Serif already supplies
+  all of its characters, so text never used the 3,692 Display glyphs.
+- The Serif TTF is 3.0% smaller and the WOFF2 file 1.7% smaller. Many glyph
+  IDs changed. The remaining outlines, the Unicode coverage and the
+  variation sequences are the same.
+- Sans is unchanged.
 
 ## 0.10.0 (2026-12-28)
 

@@ -16,6 +16,7 @@ from fontTools import unicodedata
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._g_l_y_f import flagCubic
+from fontTools.ttLib.tables.otTables import VarComponentFlags
 from weight_axes import CJK_AXIS
 
 SAMPLES = {
@@ -26,7 +27,8 @@ SAMPLES = {
     "Khojki": ["𑈀𑈁𑈂"],
     "Hebrew": ["שָׁלוֹם"],
     "Devanagari": ["भारत", "क्षि", "हिन्दी", "श्री"],
-    "Tamil": ["தமிழ்", "பவர்", "கொம்பு"],
+    # Without HarfBuzz #7091, hb-subset drops the ligature in the last one.
+    "Tamil": ["தமிழ்", "பவர்", "கொம்பு", "க்ஷீ"],
     "Telugu": ["తెలుగు"],
     "Khmer": ["ខ្មែរ"],
     "Gujarati": ["ગુજરાતી"],
@@ -110,7 +112,7 @@ def variation_sequences(font, start=0):
     }
 
 
-def check_line_metrics(merged, sources):
+def check_line_metrics(merged, sources, kept):
     """Check global line spacing, clipping limits and per-script extents."""
     with TTFont(sources[0], lazy=True) as base:
         for field in ("ascent", "descent", "lineGap"):
@@ -119,7 +121,7 @@ def check_line_metrics(merged, sources):
             assert getattr(merged["OS/2"], field) == getattr(base["OS/2"], field), field
 
     # Find the source of each mapped glyph independently of the build, by
-    # looking up its final glyph ID in the concatenated glyph ranges.
+    # looking up its original glyph ID in the concatenated glyph ranges.
     ends = []
     extents = []
     coverage = defaultdict(Counter)
@@ -149,7 +151,7 @@ def check_line_metrics(merged, sources):
     assert merged["OS/2"].usWinDescent == descent
 
     for cp, glyph in merged.getBestCmap().items():
-        index = bisect_right(ends, merged.getGlyphID(glyph))
+        index = bisect_right(ends, kept[merged.getGlyphID(glyph)])
         for tag in unicodedata.ot_tags_from_script(unicodedata.script(chr(cp))):
             if tag != "DFLT":
                 coverage[tag][index] += 1
@@ -236,12 +238,18 @@ def check_weight_curves(merged, sources):
     assert matched == tags - components
 
 
-def check_cjk(merged, source, start):
+def check_cjk(merged, source, start, kept):
     """Compare every CJK glyph, variation tuple and VARC component by ID."""
     order = merged.getGlyphOrder()
+    originals = source.getGlyphOrder()
+    # Merged name of each source glyph that text can reach
+    names = {
+        originals[i - start]: order[gid]
+        for gid, i in enumerate(kept)
+        if start <= i < start + len(originals)
+    }
     cubic = 0
-    for i, old in enumerate(source.getGlyphOrder(), start):
-        name = order[i]
+    for old, name in names.items():
         assert merged["HMTX"][name] == source["HMTX"][old], old
         glyph = merged["GLYF"][name]
         assert glyph == source["GLYF"][old], old
@@ -257,30 +265,42 @@ def check_cjk(merged, source, start):
     before, after = source["VARC"].table, merged["VARC"].table
     assert before.MultiVarStore is after.MultiVarStore is None
     assert before.ConditionList is after.ConditionList is None
-    original = list(source["fvar"].getAxes())
-    axes = list(merged["fvar"].getAxes())
-    for old, new in zip(
-        before.AxisIndicesList.Item, after.AxisIndicesList.Item, strict=True
+
+    def components(font, table, glyph):
+        axes = list(font["fvar"].getAxes())
+        for c in glyph.components:
+            indices = ()
+            if c.axisIndicesIndex is not None:
+                indices = table.AxisIndicesList.Item[c.axisIndicesIndex]
+            flags = c.flags & ~VarComponentFlags.GID_IS_24BIT
+            yield (
+                c.glyphName,
+                flags,
+                dict(zip([axes[i] for i in indices], c.axisValues, strict=True)),
+                c.transform,
+            )
+
+    composites = [
+        (name, glyph)
+        for name, glyph in zip(
+            before.Coverage.glyphs,
+            before.VarCompositeGlyphs.VarCompositeGlyph,
+            strict=True,
+        )
+        if name in names
+    ]
+    assert [names[name] for name, _ in composites] == after.Coverage.glyphs
+    for (_, old), new in zip(
+        composites, after.VarCompositeGlyphs.VarCompositeGlyph, strict=True
     ):
-        assert [original[i] for i in old] == [axes[i] for i in new]
-
-    def renamed(glyph):
-        return order[source.getGlyphID(glyph) + start]
-
-    assert list(map(renamed, before.Coverage.glyphs)) == after.Coverage.glyphs
-    for old, new in zip(
-        before.VarCompositeGlyphs.VarCompositeGlyph,
-        after.VarCompositeGlyphs.VarCompositeGlyph,
-        strict=True,
-    ):
-        # Compile with the same glyph IDs so 16/24-bit ID flags agree.
-        for component in old.components:
-            component.glyphName = renamed(component.glyphName)
-        assert old.compile(merged) == new.compile(merged)
-    return cubic, len(after.Coverage.glyphs)
+        expected = [
+            (names[name], *rest) for name, *rest in components(source, before, old)
+        ]
+        assert expected == list(components(merged, after, new))
+    return cubic, len(composites)
 
 
-def check_default_composites(src, dst, start, expected, actual):
+def check_default_composites(src, dst, start, kept, expected, actual):
     # At 400 the CJK coordinate is nonzero, so HarfBuzz computes transformed
     # composite bounds instead of using the stored integer box. Compare the
     # actual paths in addition to shaping and allow one unit per edge.
@@ -294,7 +314,7 @@ def check_default_composites(src, dst, start, expected, actual):
         for a, b in zip(expected, actual, strict=True):
             if a == b:
                 continue
-            assert path(source, a["g"] - start) == path(merged, b["g"])
+            assert path(source, a["g"] - start) == path(merged, kept.index(b["g"]))
             for origin, size in (("xb", "w"), ("yb", "h")):
                 offset = a.pop(origin) - b.pop(origin)
                 assert abs(offset) <= 1
@@ -306,6 +326,10 @@ def check(target):
     family = TARGETS[target]
     sources = font.with_suffix(".lst").read_text().splitlines()
     start = tests = variable_inputs = cubic = varc = 0
+    # The build drops glyphs that text cannot reach. Compare all others by the
+    # IDs from before, where each source has a consecutive range.
+    kept = [int(i) for i in Path("logs", font.stem + ".gids").read_text().split()]
+    assert kept == sorted(set(kept))
     with TTFont(font, checkChecksums=2) as merged:
         for tag in merged.reader.keys():
             merged.reader[tag]
@@ -315,13 +339,14 @@ def check(target):
         assert merged["head"].unitsPerEm == 1000 and merged["OS/2"].usWeightClass == 400
         for tag, version in (("GSUB", 0x10002), ("GPOS", 0x10002), ("GDEF", 0x10004)):
             assert merged[tag].table.Version == version
-        check_line_metrics(merged, sources)
+        check_line_metrics(merged, sources, kept)
         count = merged["MAXP"].numGlyphs
         assert (
             count
             == len(merged.getGlyphOrder())
             == len(merged["GLYF"].glyphs)
             == len(merged["HMTX"].metrics)
+            == len(kept)
         )
         offsets = merged["LOCA"].locations
         assert count > 65535 and len(offsets) == count + 1
@@ -342,7 +367,9 @@ def check(target):
         assert merged["avar"].majorVersion == 2
         check_weight_curves(merged, sources)
         mappings = {cp: merged.getGlyphID(g) for cp, g in merged.getBestCmap().items()}
-        sequences = variation_sequences(merged)
+        above = sum(gid > 65535 for gid in mappings.values())
+        mappings = {cp: kept[gid] for cp, gid in mappings.items()}
+        sequences = {k: kept[gid] for k, gid in variation_sequences(merged).items()}
     expected_map = {}
     expected_sequences = {}
     shared_defaults = {}
@@ -358,15 +385,17 @@ def check(target):
             assert expected and all(item["g"] for item in expected), (src, text)
             for item in expected:
                 item["g"] += start
+            for item in actual:
+                item["g"] = kept[item["g"]]
             if script == "Hentaigana" and weight == 400 and actual != expected:
-                check_default_composites(src, font, start, expected, actual)
+                check_default_composites(src, font, start, kept, expected, actual)
             if actual != expected:
                 raise ValueError((src, weight, lang, text, features, expected, actual))
             tests += 1
         with TTFont(src) as f:
             if script == "CJKjp":
                 with TTFont(font) as output:
-                    cubic, varc = check_cjk(output, f, start)
+                    cubic, varc = check_cjk(output, f, start, kept)
             variable_inputs += "fvar" in f
             for cp, name in f.getBestCmap().items():
                 expected_map.setdefault(cp, start + f.getGlyphID(name))
@@ -380,7 +409,7 @@ def check(target):
                     shared_defaults[key] = gid
                 expected_sequences.setdefault(key, gid)
             start += (f.get("MAXP") or f["maxp"]).numGlyphs
-    assert start == count
+    assert kept[-1] < start
     assert cubic > 0 and varc > 0
     assert mappings == expected_map
     assert sequences == expected_sequences
@@ -396,7 +425,7 @@ def check(target):
         assert normal != bold
     for (cp, vs), gid in shared_defaults.items():
         row = shape(font, chr(cp) + chr(vs), "und", "--features=-locl")
-        assert [g["g"] for g in row] == [gid], (font, cp, vs, gid, row)
+        assert [kept[g["g"]] for g in row] == [gid], (font, cp, vs, gid, row)
     subprocess.run(
         [tool("hb-draw-all"), font, "ot"], check=True, stdout=subprocess.DEVNULL
     )
@@ -406,10 +435,11 @@ def check(target):
         inputs=len(sources),
         variable_inputs=variable_inputs,
         glyphs=count,
+        unreachable_glyphs_dropped=start - count,
         cjk_glyphs_with_cubics=cubic,
         varc_glyphs=varc,
         codepoints=len(mappings),
-        mapped_above_65535=sum(gid > 65535 for gid in mappings.values()),
+        mapped_above_65535=above,
         variation_sequences=len(sequences),
         shaping_comparisons=tests,
         bytes=font.stat().st_size,

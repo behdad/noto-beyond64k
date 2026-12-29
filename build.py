@@ -30,6 +30,15 @@ WEIGHT = {"wght": (400, 400, 700)}
 LINEAR = {-1: -1, 0: 0, 1: 1}
 
 
+# Alternatives to other inputs that nevertheless add a few characters, and Math,
+# whose larger sizes need the MATH table.
+EXCLUDED = {
+    "NotoSansLaoLooped",
+    "NotoSansMath",
+    "NotoSansMono",
+    "NotoSansSyriacWestern",
+}
+
 DROP = [
     "vhea",
     "vmtx",
@@ -92,6 +101,52 @@ def subset_variations(vf, dest, location, *options):
     )
 
 
+def drop_unreachable(path, kept):
+    """Keep the glyphs that text can reach through cmap, layout and VARC.
+
+    Secondary fonts repeat characters that an earlier font already has. List the
+    remaining glyphs by their IDs before this step, for verify.py.
+    """
+
+    def subset(src):
+        # hb-subset maps its input into memory, so don't write over it.
+        dest = src.with_suffix(".subset.tmp")
+        subprocess.run(
+            [
+                tool("hb-subset"),
+                src,
+                "--unicodes=*",
+                "--layout-features=*",
+                "--layout-scripts=*",
+                "--name-IDs=*",
+                "--name-languages=*",
+                "--notdef-outline",
+                "--drop-tables=",
+                "-o",
+                dest,
+            ],
+            check=True,
+        )
+        dest.replace(src)
+
+    # hb-subset doesn't say which glyphs it kept. Number them in the metrics of
+    # a copy, which don't affect the choice, and read the numbers back.
+    numbered = path.with_suffix(".numbered.tmp")
+    with TTFont(path, lazy=True, recalcBBoxes=False) as f:
+        f["HMTX"].metrics = {
+            name: divmod(i, 0x8000) for i, name in enumerate(f.getGlyphOrder())
+        }
+        f.save(numbered)
+    subset(numbered)
+    with TTFont(numbered, lazy=True) as f:
+        metrics = f["HMTX"].metrics
+        ids = [metrics[name] for name in f.getGlyphOrder()]
+    numbered.unlink()
+    kept.write_text("".join(f"{high * 0x8000 + low}\n" for high, low in ids))
+    subset(path)
+    return len(ids)
+
+
 def prepare(family):
     """Use the Regular sources to establish which families to include and in what order."""
     regular = Path("regular")
@@ -104,11 +159,18 @@ def prepare(family):
     if not files or files[0].name != f"Noto{family}-Regular.ttf":
         raise ValueError(f"Missing base Noto {family} Regular")
     inputs = []
+    covered = set()
     for path in files:
-        # Serif already maps all the characters in Serif Display.
-        if path.name.endswith(("Test-Regular.ttf", "Display-Regular.ttf")):
+        if path.name.endswith("Test-Regular.ttf") or source_name(path) in EXCLUDED:
             continue
         with TTFont(path) as f:
+            # The first input with a character supplies its glyph. Skip Display,
+            # UI and other alternatives to a design that is already in the font.
+            characters = f.getBestCmap().keys()
+            if characters <= covered:
+                print(f"Skipping {path.name}, which adds no characters")
+                continue
+            covered |= characters
             if f["head"].unitsPerEm != 1000:
                 print(f"Scaling {path.name} from {f['head'].unitsPerEm} to 1000 UPEM")
                 scale_upem(f, 1000)
@@ -255,7 +317,7 @@ class NotoMerger(Merger):
             else:
                 font["fvar"], font["avar"] = self.axes
         self.copyrights[font["name"].getDebugName(0)] = None
-        # e.g. Mono and CJK also claim Latin, Greek and Cyrillic.
+        # e.g. CJK also claims Latin, Greek and Cyrillic.
         if self.index:
             for tag in ("GSUB", "GPOS"):
                 if tag in font:
@@ -350,8 +412,10 @@ def save(merger, font, name, family, input_count):
 
     temp = Path(name + ".tmp")
     font.save(temp)
+    count = drop_unreachable(temp, Path("logs", name + ".gids"))
     temp.replace(name + ".ttf")
-    return f"{name}.ttf  {input_count} inputs  {font['MAXP'].numGlyphs:,} glyphs"
+    merged = font["MAXP"].numGlyphs
+    return f"{name}.ttf  {input_count} inputs  {count:,} of {merged:,} glyphs"
 
 
 if __name__ == "__main__":

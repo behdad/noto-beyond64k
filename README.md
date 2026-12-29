@@ -14,7 +14,7 @@ feature.** Noto Sans and Noto Serif Beyond64K both include CJK and combine
 > with Chromium’s pinned dependencies. Stock Chrome 158 shows static proofs.
 >
 > Opening the specimen downloads **12.7 MiB** for Serif at weight 600.
-> Switching to Sans downloads another **13.1 MiB**. Moving the weight
+> Switching to Sans downloads another **12.3 MiB**. Moving the weight
 > slider requires no additional downloads.
 
 This technology preview is designed for horizontal text.
@@ -61,8 +61,8 @@ with all four extensions. The rollout began in earnest when the standard became
 [free to download on September 28](https://lists.aau.at/pipermail/mpeg-otspec/2026-September/003558.html).
 On October 22, [HarfBuzz 15.0.0](https://github.com/harfbuzz/harfbuzz/releases/tag/15.0.0)
 enabled Beyond64K and cubic outlines by default. Today, all four features
-work together in Noto Sans and Noto Serif Beyond64K. Sans fits 193,776
-glyphs, including CJK, in a 13.1 MiB web font.
+work together in Noto Sans and Noto Serif Beyond64K. Sans fits 171,766
+glyphs, including CJK, in a 12.3 MiB web font.
 
 ## Variable fonts
 
@@ -77,16 +77,21 @@ they can grow without adding characters.
 
 | Font | TTF ↓ | WOFF2 ↓ | Glyphs | Unicode code points ↑ | Variable inputs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| [Sans](proofs/Sans.png) | [32.2 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [13.1 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 193,776 | 70,920 | [28 of 177](NotoSansBeyond64K.lst) |
-| [Serif](proofs/Serif.png) | [23.9 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [12.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 114,712 | 59,688 | [28 of 39](NotoSerifBeyond64K.lst) |
+| [Sans](proofs/Sans.png) | [27.8 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.ttf) | [12.3 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSansBeyond64K.woff2) | 171,766 | 68,787 | [23 of 148](NotoSansBeyond64K.lst) |
+| [Serif](proofs/Serif.png) | [23.5 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.ttf) | [12.7 MiB](https://github.com/behdad/noto-beyond64k/releases/latest/download/NotoSerifBeyond64K.woff2) | 113,873 | 59,688 | [28 of 39](NotoSerifBeyond64K.lst) |
 
 “Variable inputs” counts the source fonts that respond to the weight
-slider. The remaining 149 Sans inputs and 11 Serif inputs stay at Regular.
+slider. The remaining 125 Sans inputs and 11 Serif inputs stay at Regular.
+
+The fonts leave out alternative designs, such as Noto Sans Mono, the UI
+fonts and Noto Serif Display. They also leave out Noto Sans Math, so Sans
+lacks mathematical alphanumerics and some operators and arrows.
 
 ## Speed
 
-We timed every Unicode code point in each font’s default `cmap` at weight
-400. That’s **70,920 characters in Sans** and **59,688 in Serif**.
+We timed every Unicode code point in the default `cmap` of each 0.10.0
+font at weight 400. That’s **70,920 characters in Sans** and **59,688 in
+Serif**.
 Each mapping counts once, even when two characters share a glyph.
 Variation sequences and unmapped glyphs are excluded.
 
@@ -192,7 +197,8 @@ for tested versions and known limitations.
 You’ll need Python 3.11+, Bash, Git, [FontTools a89e7bf45](https://github.com/fonttools/fonttools/commit/a89e7bf4592633529adc347bbbf2ad63c7ad2423)
 and a [HarfBuzz](https://github.com/harfbuzz/harfbuzz) build with
 `hb-subset`, `hb-shape`, `hb-draw-all` and `hb-view`. See [sources.txt](sources.txt)
-for the tested revisions.
+for the tested revisions. `hb-subset` needs [HarfBuzz #7091](https://github.com/harfbuzz/harfbuzz/pull/7091),
+or it drops some glyphs that text needs, and `verify.py` fails.
 
 ```sh
 git clone https://github.com/behdad/noto-beyond64k.git

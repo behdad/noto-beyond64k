@@ -44,9 +44,9 @@ The [timings](../README.md#speed) cover every entry in each font’s default
 Unicode `cmap` at weight 400. The TTFs and WOFF2s have identical mappings.
 We verified that the three native backends agree on every glyph ID.
 
-Each pass visits 70,920 code points in Sans and 59,688 in Serif, in Unicode
-order. If several code points map to one glyph, we draw it once for each
-code point. This includes spaces and other characters without ink. We skip
+Each pass over the 0.10.0 fonts visits 70,920 code points in Sans and
+59,688 in Serif, in Unicode order. If several code points map to one
+glyph, we draw it once for each code point. This includes spaces and other characters without ink. We skip
 variation sequences and glyphs with no direct mapping. A renderer can
 still draw those glyphs as parts of a composite.
 
